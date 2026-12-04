@@ -351,6 +351,7 @@ function Dashboard() {
             persons={g.persons}
             areas={areas}
             selectedRoom={room}
+            call={callService}
           />
         </div>
       )}
