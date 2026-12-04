@@ -1,17 +1,18 @@
 export type WidgetColumn = "main" | "side";
 
 export const WIDGETS = [
+  { id: "smart-coach", label: "Smart Coach", column: "main" },
   { id: "favorites", label: "Favoriten", column: "main" },
   { id: "devices", label: "Geräte & Aktivität", column: "main" },
   { id: "summary", label: "Aktivitäts-Zusammenfassung", column: "main" },
   { id: "consumers", label: "Verbraucher-Ranking", column: "main" },
   { id: "consumption-anomalies", label: "Verbrauchsanomalien", column: "main" },
   { id: "climate-sensors", label: "Temperatur & Luftfeuchte", column: "main" },
-  { id: "persons", label: "Anwesenheit", column: "side" },
   { id: "house-status", label: "Hausstatus", column: "side" },
-  { id: "weather", label: "Wetter", column: "side" },
   { id: "energy", label: "Energie", column: "side" },
-  { id: "energy-tips", label: "Intelligente Energie-Tipps", column: "side" },
+  { id: "weather", label: "Wetter", column: "side" },
+  { id: "persons", label: "Anwesenheit", column: "side" },
+  { id: "energy-tips", label: "Energie-Tipps", column: "side" },
 ] as const;
 
 export type WidgetId = (typeof WIDGETS)[number]["id"];
