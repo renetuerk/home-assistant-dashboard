@@ -1,7 +1,6 @@
 export type WidgetColumn = "main" | "side";
 
 export const WIDGETS = [
-  { id: "smart-coach", label: "Smart Coach", column: "main" },
   { id: "favorites", label: "Favoriten", column: "main" },
   { id: "devices", label: "Geräte & Aktivität", column: "main" },
   { id: "summary", label: "Aktivitäts-Zusammenfassung", column: "main" },
