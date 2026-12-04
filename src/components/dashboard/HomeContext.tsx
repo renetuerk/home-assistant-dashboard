@@ -1,4 +1,4 @@
-import { Cloud, CloudRain, CloudSun, Droplets, Flame, Home, Moon, Sun, Thermometer, Wind } from "lucide-react";
+import { Cloud, CloudRain, CloudSun, Droplets, Flame, Home, Moon, Sun, Wind } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { HassEntity } from "@/lib/ha";
 
@@ -291,3 +291,4 @@ export function HeatingContext({
       )}
     </section>
   );
+}
