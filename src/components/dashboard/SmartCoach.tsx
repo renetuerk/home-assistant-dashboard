@@ -1,4 +1,4 @@
-import { Lightbulb, ShieldCheck, Sparkles, Sun, Thermometer, Wind, Zap } from "lucide-react";
+import { Lightbulb, ShieldCheck, Sparkles, Sun, Thermometer, Wind, Zap, Power } from "lucide-react";
 import type { HassEntity } from "@/lib/ha";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,8 @@ type Props = {
   smokeAlarm: number;
   peopleHome: number;
   hour: number;
+  lights?: HassEntity[];
+  call?: (domain: string, service: string, data: Record<string, any>) => void;
 };
 
 function powerValue(entity?: HassEntity) {
@@ -21,7 +23,7 @@ function powerValue(entity?: HassEntity) {
   return unit === "kW" ? value * 1000 : value;
 }
 
-export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn, smokeAlarm, peopleHome, hour }: Props) {
+export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn, smokeAlarm, peopleHome, hour, lights = [], call }: Props) {
   const pvW = Math.max(0, powerValue(pv));
   const useW = Math.max(0, powerValue(power));
   const surplusW = Math.max(0, pvW - useW);
@@ -124,6 +126,14 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
   }
 
   const Icon = icon;
+  const canAct = connection === "connected" || connection === "demo";
+  const canSwitchOffLights = canAct && lightsOn > 0 && lights.some((e) => e.state === "on");
+  const switchOffLights = () => {
+    if (!call) return;
+    const onLights = lights.filter((e) => e.state === "on");
+    if (onLights.length === 0) return;
+    call("light", "turn_off", { entity_id: onLights.map((e) => e.entity_id) });
+  };
 
   return (
     <section aria-label="Smart Coach" className="tile p-5 sm:p-6">
@@ -145,6 +155,16 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
           <div className="mt-4 rounded-xl bg-secondary/60 px-4 py-3">
             <p className="text-sm font-medium">Mein Vorschlag</p>
             <p className="mt-1 text-sm leading-relaxed">{action}</p>
+            {canSwitchOffLights && (peopleHome === 0 || night || lightsOn >= 3) && (
+              <button
+                type="button"
+                onClick={switchOffLights}
+                className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]"
+              >
+                <Power className="size-4" />
+                Alle eingeschalteten Lichter ausschalten
+              </button>
+            )}
           </div>
         </div>
       </div>
