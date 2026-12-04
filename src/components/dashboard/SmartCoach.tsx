@@ -1,4 +1,4 @@
-import { Lightbulb, ShieldCheck, Sparkles, Sun, Thermometer, Wind, Zap, Power } from "lucide-react";
+import { Flame, Lightbulb, ShieldCheck, Sparkles, Sun, Thermometer, Wind, Zap, Power } from "lucide-react";
 import type { HassEntity } from "@/lib/ha";
 import { cn } from "@/lib/utils";
 
@@ -7,6 +7,9 @@ type Props = {
   pv?: HassEntity;
   power?: HassEntity;
   weather?: HassEntity;
+  climate?: HassEntity[];
+  security?: HassEntity[];
+  areas?: Record<string, string>;
   openCount: number;
   lightsOn: number;
   smokeAlarm: number;
@@ -23,15 +26,77 @@ function powerValue(entity?: HassEntity) {
   return unit === "kW" ? value * 1000 : value;
 }
 
-export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn, smokeAlarm, peopleHome, hour, lights = [], call }: Props) {
+function temperature(value: unknown) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function formatTemperature(value: number | null) {
+  return value == null ? "–" : `${value.toLocaleString("de-DE", { maximumFractionDigits: 1 })} °C`;
+}
+
+function isHeating(entity: HassEntity) {
+  return entity.attributes.hvac_action === "heating" || entity.state === "heating";
+}
+
+function isOpenWindow(entity: HassEntity) {
+  return entity.domain === "binary_sensor" && entity.attributes.device_class === "window" && entity.state === "on";
+}
+
+const EXCLUDED_HEATING_ROOMS = new Set(["garage"]);
+
+export function SmartCoach({
+  connection,
+  pv,
+  power,
+  weather,
+  climate = [],
+  security = [],
+  areas = {},
+  openCount,
+  lightsOn,
+  smokeAlarm,
+  peopleHome,
+  hour,
+  lights = [],
+  call,
+}: Props) {
   const pvW = Math.max(0, powerValue(pv));
   const useW = Math.max(0, powerValue(power));
   const surplusW = Math.max(0, pvW - useW);
   const weatherState = weather?.state ?? "";
-  const temperature = Number(weather?.attributes.temperature);
+  const outside = temperature(weather?.attributes.temperature);
   const rain = ["rainy", "pouring", "snowy", "lightning"].includes(weatherState);
   const evening = hour >= 18;
   const night = hour >= 22 || hour < 6;
+
+  const heatingItems = climate
+    .map((entity) => {
+      const room = areas[entity.entity_id] ?? entity.attributes.friendly_name ?? "";
+      if (EXCLUDED_HEATING_ROOMS.has(room.trim().toLocaleLowerCase("de"))) return null;
+      const current = temperature(entity.attributes.current_temperature);
+      const target = temperature(entity.attributes.temperature);
+      if (current == null || target == null) return null;
+      return {
+        entity,
+        room,
+        current,
+        target,
+        heating: isHeating(entity),
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+
+  const windows = security.filter(isOpenWindow);
+  const heatingWindowOpen = heatingItems.some((item) =>
+    windows.some((window) => areas[window.entity_id] === item.room),
+  );
+  const coldRooms = heatingItems
+    .filter((item) => item.target - item.current >= 1)
+    .sort((a, b) => (b.target - b.current) - (a.target - a.current));
+  const heatingRunning = heatingItems.some((item) => item.heating);
+  const nobodyHome = peopleHome === 0;
+  const canAct = connection === "connected" || connection === "demo";
 
   let icon = Sparkles;
   let title = "Alles ruhig";
@@ -41,7 +106,8 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
   let action = "Du musst gerade nichts tun.";
   let priority = "Beobachtung";
 
-  if (connection !== "connected" && connection !== "demo") {
+  // Smart Coach is the single priority layer: safety → heating → presence → energy → weather → calm.
+  if (!canAct) {
     icon = Zap;
     title = "Verbindung prüfen";
     text = "Home Assistant ist gerade nicht verbunden.";
@@ -57,6 +123,35 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
     tone = "text-destructive";
     action = "Prüfe den betroffenen Rauchmelder vor Ort.";
     priority = "Sofort";
+  } else if (heatingWindowOpen) {
+    icon = Flame;
+    title = "Heizung und Fenster prüfen";
+    text = "Ein Fenster ist geöffnet, während ein Heizkreis läuft.";
+    detail = "Dadurch geht unnötig Wärme verloren.";
+    tone = "text-primary";
+    action = "Fenster schließen oder die Heizung im betroffenen Raum prüfen.";
+    priority = "Heizung";
+  } else if (coldRooms.length > 0) {
+    const room = coldRooms[0];
+    icon = Thermometer;
+    title = "Ein Raum wird kühl";
+    text = `${room.room || "Ein Raum"} hat ${formatTemperature(room.current)} bei einem Ziel von ${formatTemperature(room.target)}.`;
+    detail = outside != null
+      ? `Draußen sind es ${formatTemperature(outside)}. ${room.heating ? "Die Heizung läuft bereits." : "Die Heizung läuft dort derzeit nicht."}`
+      : room.heating
+        ? "Die Heizung läuft bereits.";
+        : "Die Heizung läuft dort derzeit nicht.";
+    tone = "text-cool";
+    action = room.heating ? "Aktuell nichts ändern – die Raumtemperatur beobachten." : "Heizung im betroffenen Raum prüfen.";
+    priority = "Heizung";
+  } else if (nobodyHome && heatingRunning && outside != null && outside <= 8) {
+    icon = Flame;
+    title = "Absenken kann sinnvoll sein";
+    text = "Niemand ist zuhause und die Heizung läuft.";
+    detail = `Draußen sind es ${formatTemperature(outside)}.`;
+    tone = "text-primary";
+    action = "Prüfe, ob die Raumtemperaturen während der Abwesenheit abgesenkt werden können.";
+    priority = "Heizung";
   } else if (openCount > 0) {
     icon = ShieldCheck;
     title = "Ein Blick lohnt sich";
@@ -65,7 +160,7 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
     tone = "text-primary";
     action = "Prüfe die offenen Türen oder Fenster.";
     priority = "Hinweis";
-  } else if (peopleHome === 0 && lightsOn > 0) {
+  } else if (nobodyHome && lightsOn > 0) {
     icon = Lightbulb;
     title = "Niemand zuhause";
     text = `${lightsOn} ${lightsOn === 1 ? "Licht ist" : "Lichter sind"} noch eingeschaltet.`;
@@ -93,13 +188,11 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
     icon = Wind;
     title = "Heute besser drinnen";
     text = "Draußen ist Regen oder unbeständiges Wetter.";
-    detail = Number.isFinite(temperature)
-      ? `Aktuell sind es ${temperature.toLocaleString("de-DE", { maximumFractionDigits: 1 })} °C.`
-      : "Ein Blick auf die Wettervorhersage lohnt sich.";
+    detail = outside != null ? `Aktuell sind es ${formatTemperature(outside)}.` : "Ein Blick auf die Wettervorhersage lohnt sich.";
     tone = "text-cool";
     action = "Plane heute eher Aktivitäten im Haus.";
     priority = "Wetter";
-  } else if (peopleHome === 0 && evening) {
+  } else if (nobodyHome && evening) {
     icon = ShieldCheck;
     title = "Niemand zuhause";
     text = "Es ist Abend und aktuell ist niemand zuhause.";
@@ -115,10 +208,10 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
     tone = "text-primary";
     action = "Schalte nicht benötigte Lichter aus.";
     priority = "Energiesparen";
-  } else if (Number.isFinite(temperature) && temperature < 17) {
+  } else if (outside != null && outside < 17) {
     icon = Thermometer;
     title = "Es ist eher kühl";
-    text = `Draußen sind es ${temperature.toLocaleString("de-DE", { maximumFractionDigits: 1 })} °C.`;
+    text = `Draußen sind es ${formatTemperature(outside)}.`;
     detail = "Wenn es zuhause ebenfalls kühl ist, prüfe die Heizung.";
     tone = "text-cool";
     action = "Prüfe bei Bedarf die Heizung.";
@@ -126,7 +219,6 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
   }
 
   const Icon = icon;
-  const canAct = connection === "connected" || connection === "demo";
   const canSwitchOffLights = canAct && lightsOn > 0 && lights.some((e) => e.state === "on");
   const switchOffLights = () => {
     if (!call) return;
