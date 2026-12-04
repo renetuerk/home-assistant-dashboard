@@ -131,6 +131,8 @@ function isHeating(e: HassEntity) {
   return e.attributes.hvac_action === "heating" || e.state === "heating";
 }
 
+const EXCLUDED_HEATING_ROOMS = new Set(["garage"]);
+
 function isOpenWindow(e: HassEntity) {
   return e.domain === "binary_sensor" && e.attributes.device_class === "window" && e.state === "on";
 }
@@ -206,6 +208,7 @@ export function HeatingContext({
       const target = temperature(entity.attributes.temperature);
       if (current == null || target == null) return null;
       const room = areas[entity.entity_id] ?? entity.attributes.friendly_name ?? null;
+      if (room && EXCLUDED_HEATING_ROOMS.has(room.trim().toLocaleLowerCase("de"))) return null;
       return {
         entity,
         room,
@@ -223,7 +226,6 @@ export function HeatingContext({
   const lead = relevant[0]!;
   const message = heatingText(lead, outside, nobodyHome);
   const heatingCount = items.filter((item) => item.heating).length;
-  const coldCount = items.filter((item) => item.target - item.current >= 1).length;
   const windowCount = items.filter((item) => item.windowOpen && item.heating).length;
 
   return (
@@ -241,21 +243,6 @@ export function HeatingContext({
           </div>
           <p className={cn("mt-1 text-lg font-medium", message.tone)}>{message.title}</p>
           <p className="mt-1 text-sm text-muted-foreground">{message.detail}</p>
-        </div>
-      </div>
-
-      <div className="grid gap-2 sm:grid-cols-3">
-        <div className="rounded-xl bg-secondary px-3 py-2.5">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground"><Thermometer className="size-3.5" /> Außen</div>
-          <div className="mt-1 font-medium">{formatTemperature(outside)}</div>
-        </div>
-        <div className="rounded-xl bg-secondary px-3 py-2.5">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground"><Flame className="size-3.5" /> Betrieb</div>
-          <div className="mt-1 font-medium">{heatingCount > 0 ? `${heatingCount} Raum${heatingCount === 1 ? "" : "e"} heizt` : "Heizung aus"}</div>
-        </div>
-        <div className="rounded-xl bg-secondary px-3 py-2.5">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground"><Thermometer className="size-3.5" /> Temperatur</div>
-          <div className="mt-1 font-medium">{coldCount > 0 ? `${coldCount} Raum${coldCount === 1 ? "" : "e"} unter Ziel` : "Alle im Zielbereich"}</div>
         </div>
       </div>
 
