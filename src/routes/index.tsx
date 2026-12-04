@@ -204,7 +204,13 @@ function Dashboard() {
   const hour = now?.getHours() ?? 12;
   const greeting = hour < 11 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend";
   const lightsOn = g.lights.filter((e) => e.state === "on").length;
-  const openSec = g.security.filter((e) => e.state === "on" || e.state === "unlocked").length + g.covers.filter(e => ["open", "opening", "closing"].includes(e.state)).length;
+  const openSec =
+    g.security.filter((e) => {
+      if (e.domain === "lock") return e.state !== "locked";
+      if (e.domain === "binary_sensor") return ["door", "window", "garage_door"].includes(e.attributes.device_class) && e.state === "on";
+      return false;
+    }).length +
+    g.covers.filter((e) => ["open", "opening", "closing"].includes(e.state)).length;
   const smokeAlarm = g.smoke.filter((e) => e.state === "on").length;
 
   const statusLabel = { demo: "Demo-Modus", connecting: "Verbinde …", connected: "Verbunden", error: error ?? "Fehler" }[status];
