@@ -173,7 +173,7 @@ function Dashboard() {
     return {
       lights: devices.lights,
       covers: devices.covers,
-      climate: d("climate").slice(0, 4),
+      climate: d("climate").filter((e) => {\n        const room = areas[e.entity_id] ?? e.attributes.friendly_name ?? "";\n        return room.trim().toLocaleLowerCase("de") !== "garage";\n      }).slice(0, 4),
       sensors: [...byClass("temperature"), ...byClass("humidity")].slice(0, 6),
       weather: d("weather")[0],
       pv,
