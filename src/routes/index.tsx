@@ -229,6 +229,8 @@ function Dashboard() {
         smokeAlarm={smokeAlarm}
         peopleHome={g.persons.filter((e) => e.state === "home").length}
         hour={hour}
+        lights={g.lights}
+        call={callService}
       />
     ),
     favorites: (
@@ -276,7 +278,7 @@ function Dashboard() {
                 </summary>
                 <div className="mt-4 flex flex-col gap-4">
                   <EnergyFlowTile power={g.power} pv={g.pv} />
-                  <EnergySurplusTile states={states} />
+                  <EnergySurplusTile states={states} call={callService} />
                   <EnergyTile power={g.power} pv={g.pv} today={g.today} battery={g.battery} />
                   <EnergyCostTile today={g.today} month={g.month} price={price} />
                   <PvChart pvId={g.pv?.entity_id} powerId={g.power?.entity_id} load={fetchHistory} />
