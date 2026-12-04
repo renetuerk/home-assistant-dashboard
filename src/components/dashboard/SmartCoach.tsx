@@ -32,6 +32,8 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
   let text = "Im Moment gibt es nichts Wichtiges zu tun.";
   let detail = "Ich beobachte dein Zuhause und melde mich, wenn etwas auffällt.";
   let tone = "text-success";
+  let action = "Du musst gerade nichts tun.";
+  let priority = "Beobachtung";
 
   if (connection !== "connected" && connection !== "demo") {
     icon = Zap;
@@ -39,6 +41,10 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
     text = "Home Assistant ist gerade nicht verbunden.";
     detail = "Die Live-Daten können deshalb unvollständig sein.";
     tone = "text-destructive";
+    action = "Prüfe den betroffenen Rauchmelder vor Ort.";
+    priority = "Sofort";
+    action = "Prüfe zuerst die Verbindung zu Home Assistant.";
+    priority = "Wichtig";
   } else if (smokeAlarm > 0) {
     icon = ShieldCheck;
     title = "Bitte sofort prüfen";
@@ -51,6 +57,12 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
     text = `${openCount} ${openCount === 1 ? "Meldung ist" : "Meldungen sind"} noch offen.`;
     detail = "Prüfe Türen, Fenster oder Abdeckungen, bevor du das Haus verlässt.";
     tone = "text-primary";
+    action = "Schalte nicht benötigte Lichter aus.";
+    priority = "Energiesparen";
+    action = "Wenn möglich, starte jetzt einen flexiblen Verbraucher.";
+    priority = "Guter Zeitpunkt";
+    action = "Prüfe die offenen Türen oder Fenster.";
+    priority = "Hinweis";
   } else if (surplusW >= 450) {
     icon = Sun;
     title = "Guter Zeitpunkt für PV";
@@ -63,6 +75,10 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
     text = "Draußen ist Regen oder unbeständiges Wetter.";
     detail = Number.isFinite(temperature) ? `Aktuell sind es ${temperature.toLocaleString("de-DE", { maximumFractionDigits: 1 })} °C.` : "Ein Blick auf die Wettervorhersage lohnt sich.";
     tone = "text-cool";
+    action = "Prüfe bei Bedarf die Heizung.";
+    priority = "Temperatur";
+    action = "Plane heute eher Aktivitäten im Haus.";
+    priority = "Wetter";
   } else if (lightsOn >= 3) {
     icon = Lightbulb;
     title = "Kleiner Energiespar-Tipp";
@@ -90,9 +106,16 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
             <h2 className="font-display text-2xl font-normal">Smart Coach</h2>
             <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">Für dich</span>
           </div>
-          <p className={cn("mt-3 text-xl font-medium leading-snug", tone)}>{title}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <p className={cn("text-xl font-medium leading-snug", tone)}>{title}</p>
+            <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">{priority}</span>
+          </div>
           <p className="mt-1 text-base leading-relaxed">{text}</p>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{detail}</p>
+          <div className="mt-4 rounded-xl bg-secondary/60 px-4 py-3">
+            <p className="text-sm font-medium">Mein Vorschlag</p>
+            <p className="mt-1 text-sm leading-relaxed">{action}</p>
+          </div>
         </div>
       </div>
     </section>
