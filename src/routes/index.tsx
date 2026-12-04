@@ -221,21 +221,6 @@ function Dashboard() {
   const favoriteEntities = layout.favorites.map((id) => states[id]).filter((e): e is HassEntity => !!e);
   const favoriteCandidates = [...g.lights, ...g.covers, ...g.climate];
   const widgets: Record<WidgetId, React.ReactNode> = {
-    "smart-coach": (
-      <SmartCoach
-        connection={status}
-        pv={g.pv}
-        power={g.power}
-        weather={g.weather}
-        openCount={openSec}
-        lightsOn={lightsOn}
-        smokeAlarm={smokeAlarm}
-        peopleHome={g.persons.filter((e) => e.state === "home").length}
-        hour={hour}
-        lights={g.lights}
-        call={callService}
-      />
-    ),
     favorites: (
       <>
         {editing && <FavoritePicker candidates={favoriteCandidates} favorites={layout.favorites} onToggle={(id) => updateLayout((l) => toggleFavorite(l, id))} />}
@@ -344,21 +329,35 @@ function Dashboard() {
       )}
 
       {!editing && (
-        <div className="flex flex-col gap-3">
+        <section aria-label="Zuhause aktuell" className="flex flex-col gap-3">
+          <WeatherContext weather={g.weather} />
           <RoomStrip rooms={rooms} selected={room} onSelect={setRoom} />
-          <div className="flex flex-col gap-3">
-            <WeatherContext weather={g.weather} />
-            <HeatingContext
-              climate={g.climate}
-              security={g.security}
-              weather={g.weather}
-              persons={g.persons}
-              areas={areas}
-              selectedRoom={room}
-              call={callService}
-            />
-          </div>
-        </div>
+          <HeatingContext
+            climate={g.climate}
+            security={g.security}
+            weather={g.weather}
+            persons={g.persons}
+            areas={areas}
+            selectedRoom={room}
+            call={callService}
+          />
+          <SmartCoach
+            connection={status}
+            pv={g.pv}
+            power={g.power}
+            weather={g.weather}
+            climate={g.climate}
+            security={g.security}
+            areas={areas}
+            openCount={openSec}
+            lightsOn={lightsOn}
+            smokeAlarm={smokeAlarm}
+            peopleHome={g.persons.filter((e) => e.state === "home").length}
+            hour={hour}
+            lights={g.lights}
+            call={callService}
+          />
+        </section>
       )}
 
       <div className="grid gap-8 lg:grid-cols-12">
