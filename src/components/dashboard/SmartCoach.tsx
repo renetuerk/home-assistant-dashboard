@@ -10,6 +10,8 @@ type Props = {
   openCount: number;
   lightsOn: number;
   smokeAlarm: number;
+  peopleHome: number;
+  hour: number;
 };
 
 function powerValue(entity?: HassEntity) {
@@ -19,7 +21,7 @@ function powerValue(entity?: HassEntity) {
   return unit === "kW" ? value * 1000 : value;
 }
 
-export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn, smokeAlarm }: Props) {
+export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn, smokeAlarm, peopleHome, hour }: Props) {
   const pvW = Math.max(0, powerValue(pv));
   const useW = Math.max(0, powerValue(power));
   const surplusW = Math.max(0, pvW - useW);
@@ -79,6 +81,14 @@ export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn
     priority = "Temperatur";
     action = "Plane heute eher Aktivitäten im Haus.";
     priority = "Wetter";
+  } else if (peopleHome === 0 && hour >= 18) {
+    icon = ShieldCheck;
+    title = "Niemand zuhause";
+    text = "Es ist Abend und aktuell ist niemand zuhause."; 
+    detail = "Ein kurzer Blick auf Türen, Fenster und Geräte kann sinnvoll sein.";
+    action = "Prüfe vor dem Weggehen, ob alles sicher und ausgeschaltet ist.";
+    priority = "Abwesenheit";
+    tone = "text-primary";
   } else if (lightsOn >= 3) {
     icon = Lightbulb;
     title = "Kleiner Energiespar-Tipp";
