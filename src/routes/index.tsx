@@ -344,18 +344,20 @@ function Dashboard() {
       )}
 
       {!editing && (
-        <div className="flex flex-col gap-4">
-          <WeatherContext weather={g.weather} />
+        <div className="flex flex-col gap-3">
           <RoomStrip rooms={rooms} selected={room} onSelect={setRoom} />
-          <HeatingContext
-            climate={g.climate}
-            security={g.security}
-            weather={g.weather}
-            persons={g.persons}
-            areas={areas}
-            selectedRoom={room}
-            call={callService}
-          />
+          <div className="grid gap-3 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+            <WeatherContext weather={g.weather} />
+            <HeatingContext
+              climate={g.climate}
+              security={g.security}
+              weather={g.weather}
+              persons={g.persons}
+              areas={areas}
+              selectedRoom={room}
+              call={callService}
+            />
+          </div>
         </div>
       )}
 
