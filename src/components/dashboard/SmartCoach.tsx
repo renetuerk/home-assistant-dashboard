@@ -250,27 +250,22 @@ export function SmartCoach({
   };
 
   return (
-    <section aria-label="Smart Coach" className="tile p-5 sm:p-6">
-      <div className="flex items-start gap-4">
-        <div className={cn("grid size-12 shrink-0 place-items-center rounded-full bg-secondary", tone)}>
-          <Icon className="size-6" />
+    <section aria-label="Smart Coach" className="tile p-4">
+      <div className="flex items-start gap-3">
+        <div className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-secondary", tone)}>
+          <Icon className="size-5" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-display text-2xl font-normal">Smart Coach</h2>
-            <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">Für dich</span>
+            <span className="eyebrow">Smart Coach</span>
+            <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground">{priority}</span>
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <p className={cn("text-xl font-medium leading-snug", tone)}>{title}</p>
-            <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">{priority}</span>
-          </div>
-          <p className="mt-1 text-base leading-relaxed">{text}</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{detail}</p>
-          <div className="mt-4 rounded-xl bg-secondary/60 px-4 py-3">
-            <p className="text-sm font-medium">Mein Vorschlag</p>
-            <p className="mt-1 text-sm leading-relaxed">{action}</p>
+          <p className={cn("mt-1 text-lg font-medium leading-snug", tone)}>{title}</p>
+          <p className="mt-0.5 text-sm leading-relaxed">{text} <span className="text-muted-foreground">{detail}</span></p>
+          <div className="mt-2.5 rounded-xl bg-secondary/60 px-3 py-2">
+            <p className="text-sm leading-relaxed"><span className="font-medium text-primary">Vorschlag: </span>{action}</p>
             {priority === "Heizung" && coldRoom && coldRoom.target - coldRoom.current >= 1 && canAdjustHeating && (
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 <button type="button" onClick={raiseHeating} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]">
                   <Flame className="size-4" />
                   Zieltemperatur +0,5 °
@@ -281,7 +276,7 @@ export function SmartCoach({
               </div>
             )}
             {priority === "Heizung" && nobodyHome && heatingRunning && outside != null && outside <= 8 && canAdjustHeating && (
-              <button type="button" onClick={lowerAllHeating} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]">
+              <button type="button" onClick={lowerAllHeating} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]">
                 <Flame className="size-4" />
                 Heizung um 2 °C absenken
               </button>
@@ -290,7 +285,7 @@ export function SmartCoach({
               <button
                 type="button"
                 onClick={switchOffLights}
-                className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]"
+                className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]"
               >
                 <Power className="size-4" />
                 Alle eingeschalteten Lichter ausschalten

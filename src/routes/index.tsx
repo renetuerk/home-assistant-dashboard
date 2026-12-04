@@ -278,7 +278,7 @@ function Dashboard() {
   };
 
   return (
-    <main className={cn("mx-auto flex min-h-screen max-w-[1600px] flex-col gap-8 p-6 lg:p-10", kiosk && "cursor-none select-none")}>
+    <main className={cn("mx-auto flex min-h-screen max-w-[1600px] flex-col gap-6 p-6 lg:p-8", kiosk && "cursor-none select-none")}>
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="eyebrow">
@@ -294,22 +294,26 @@ function Dashboard() {
           <CameraMotionIndicator states={states} selected={config?.cameraMotionEntity} connection={status} />
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3 sm:gap-6">
-          <span className="font-display text-6xl font-light tabular-nums lg:text-7xl">
-            {now?.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) ?? "--:--"}
-          </span>
+          <div className="flex flex-col items-end">
+            <span className="font-display text-6xl font-light leading-none tabular-nums lg:text-7xl">
+              {now?.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) ?? "--:--"}
+            </span>
+            <span className="mt-1 text-[11px] text-muted-foreground tabular-nums">Stand {DASHBOARD_LAST_UPDATED}</span>
+          </div>
+          <div className="tile flex items-center gap-1 rounded-full p-1">
           {kiosk && <ConnectionStatusIndicator status={status} />}
           {!kiosk && <>
-            <Button variant="ghost" size="icon" aria-label={editing ? "Anordnen beenden" : "Layout anordnen"} title={editing ? "Fertig" : "Layout anordnen"} onClick={() => setEditing((v) => !v)} className="tile size-11">
+            <Button variant="ghost" size="icon" aria-label={editing ? "Anordnen beenden" : "Layout anordnen"} title={editing ? "Fertig" : "Layout anordnen"} onClick={() => setEditing((v) => !v)} className="size-10 rounded-full">
               {editing ? <Check /> : <LayoutGrid />}
             </Button>
-            <Button variant="ghost" size="icon" aria-label={notify ? "Benachrichtigungen ausschalten" : "Benachrichtigungen einschalten"} aria-pressed={notify} title={notificationsSupported() ? "Benachrichtigungen bei Rauch-, Alarm- und Kamerabewegung (nur solange das Dashboard geöffnet ist)" : "Dieser Browser unterstützt keine Benachrichtigungen"} onClick={() => void toggleNotify()} className="tile size-11">
+            <Button variant="ghost" size="icon" aria-label={notify ? "Benachrichtigungen ausschalten" : "Benachrichtigungen einschalten"} aria-pressed={notify} title={notificationsSupported() ? "Benachrichtigungen bei Rauch-, Alarm- und Kamerabewegung (nur solange das Dashboard geöffnet ist)" : "Dieser Browser unterstützt keine Benachrichtigungen"} onClick={() => void toggleNotify()} className="size-10 rounded-full">
               {notify ? <Bell className="text-primary" /> : <BellOff />}
             </Button>
           </>}
-          <Button variant="ghost" size="icon" aria-label={kiosk ? "Kiosk-Modus beenden" : "Kiosk-Modus starten"} title={kiosk ? "Kiosk-Modus beenden" : "Kiosk-Modus"} onClick={toggleKiosk} className="tile size-11">
+          <Button variant="ghost" size="icon" aria-label={kiosk ? "Kiosk-Modus beenden" : "Kiosk-Modus starten"} title={kiosk ? "Kiosk-Modus beenden" : "Kiosk-Modus"} onClick={toggleKiosk} className="size-10 rounded-full">
             {kiosk ? <Minimize /> : <Maximize />}
           </Button>
-          {!kiosk && <Button variant="ghost" onClick={() => setOpen(true)} className="tile flex h-auto items-center gap-2 px-4 py-3 text-sm">
+          {!kiosk && <Button variant="ghost" onClick={() => setOpen(true)} className="flex h-10 items-center gap-2 rounded-full px-3 text-sm">
             <span
               className={cn(
                 "size-2 rounded-full",
@@ -319,7 +323,7 @@ function Dashboard() {
             {statusLabel}
             <Settings className="size-4 text-muted-foreground" />
           </Button>}
-          <span className="text-xs text-muted-foreground tabular-nums">Zuletzt aktualisiert: {DASHBOARD_LAST_UPDATED}</span>
+          </div>
         </div>
       </header>
       {notifyMessage && (
