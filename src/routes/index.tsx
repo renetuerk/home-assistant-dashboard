@@ -258,12 +258,23 @@ function Dashboard() {
     energy: (g.power || g.pv) && (
             <Section title="Energie">
               <EnergyCockpit pv={g.pv} power={g.power} today={g.today} />
-              <EnergyFlowTile power={g.power} pv={g.pv} />
-              <EnergySurplusTile states={states} />
-              <EnergyTile power={g.power} pv={g.pv} today={g.today} battery={g.battery} />
-              <EnergyCostTile today={g.today} month={g.month} price={price} />
-              <PvChart pvId={g.pv?.entity_id} powerId={g.power?.entity_id} load={fetchHistory} />
-               <ConsumptionChart entityId={g.today?.entity_id} load={fetchDailyUsage} />
+              <details className="tile group p-4">
+                <summary className="cursor-pointer list-none text-base font-medium [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center justify-between gap-4">
+                    <span>Mehr Energie-Details</span>
+                    <span className="text-sm text-muted-foreground group-open:hidden">Anzeigen</span>
+                    <span className="hidden text-sm text-muted-foreground group-open:inline">Ausblenden</span>
+                  </span>
+                </summary>
+                <div className="mt-4 flex flex-col gap-4">
+                  <EnergyFlowTile power={g.power} pv={g.pv} />
+                  <EnergySurplusTile states={states} />
+                  <EnergyTile power={g.power} pv={g.pv} today={g.today} battery={g.battery} />
+                  <EnergyCostTile today={g.today} month={g.month} price={price} />
+                  <PvChart pvId={g.pv?.entity_id} powerId={g.power?.entity_id} load={fetchHistory} />
+                  <ConsumptionChart entityId={g.today?.entity_id} load={fetchDailyUsage} />
+                </div>
+              </details>
             </Section>
           ),
   };
