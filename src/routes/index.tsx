@@ -37,6 +37,7 @@ import { CameraMotionIndicator } from "@/components/dashboard/CameraMotionIndica
 import { ConnectionStatusIndicator } from "@/components/dashboard/ConnectionStatusIndicator";
 import { HouseStatus } from "@/components/dashboard/HouseStatus";
 import { EnergyCockpit } from "@/components/dashboard/EnergyCockpit";
+import { SmartCoach } from "@/components/dashboard/SmartCoach";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -203,7 +204,13 @@ function Dashboard() {
   const hour = now?.getHours() ?? 12;
   const greeting = hour < 11 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend";
   const lightsOn = g.lights.filter((e) => e.state === "on").length;
-  const openSec = g.security.filter((e) => e.state === "on" || e.state === "unlocked").length + g.covers.filter(e => ["open", "opening", "closing"].includes(e.state)).length;
+  const openSec =
+    g.security.filter((e) => {
+      if (e.domain === "lock") return e.state !== "locked";
+      if (e.domain === "binary_sensor") return ["door", "window", "garage_door"].includes(e.attributes.device_class) && e.state === "on";
+      return false;
+    }).length +
+    g.covers.filter((e) => ["open", "opening", "closing"].includes(e.state)).length;
   const smokeAlarm = g.smoke.filter((e) => e.state === "on").length;
 
   const statusLabel = { demo: "Demo-Modus", connecting: "Verbinde …", connected: "Verbunden", error: error ?? "Fehler" }[status];
@@ -211,6 +218,17 @@ function Dashboard() {
   const favoriteEntities = layout.favorites.map((id) => states[id]).filter((e): e is HassEntity => !!e);
   const favoriteCandidates = [...g.lights, ...g.covers, ...g.climate];
   const widgets: Record<WidgetId, React.ReactNode> = {
+    "smart-coach": (
+      <SmartCoach
+        connection={status}
+        pv={g.pv}
+        power={g.power}
+        weather={g.weather}
+        openCount={openSec}
+        lightsOn={lightsOn}
+        smokeAlarm={smokeAlarm}
+      />
+    ),
     favorites: (
       <>
         {editing && <FavoritePicker candidates={favoriteCandidates} favorites={layout.favorites} onToggle={(id) => updateLayout((l) => toggleFavorite(l, id))} />}
@@ -246,12 +264,23 @@ function Dashboard() {
     energy: (g.power || g.pv) && (
             <Section title="Energie">
               <EnergyCockpit pv={g.pv} power={g.power} today={g.today} />
-              <EnergyFlowTile power={g.power} pv={g.pv} />
-              <EnergySurplusTile states={states} />
-              <EnergyTile power={g.power} pv={g.pv} today={g.today} battery={g.battery} />
-              <EnergyCostTile today={g.today} month={g.month} price={price} />
-              <PvChart pvId={g.pv?.entity_id} powerId={g.power?.entity_id} load={fetchHistory} />
-               <ConsumptionChart entityId={g.today?.entity_id} load={fetchDailyUsage} />
+              <details className="tile group p-4">
+                <summary className="cursor-pointer list-none text-base font-medium [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center justify-between gap-4">
+                    <span>Mehr Energie-Details</span>
+                    <span className="text-sm text-muted-foreground group-open:hidden">Anzeigen</span>
+                    <span className="hidden text-sm text-muted-foreground group-open:inline">Ausblenden</span>
+                  </span>
+                </summary>
+                <div className="mt-4 flex flex-col gap-4">
+                  <EnergyFlowTile power={g.power} pv={g.pv} />
+                  <EnergySurplusTile states={states} />
+                  <EnergyTile power={g.power} pv={g.pv} today={g.today} battery={g.battery} />
+                  <EnergyCostTile today={g.today} month={g.month} price={price} />
+                  <PvChart pvId={g.pv?.entity_id} powerId={g.power?.entity_id} load={fetchHistory} />
+                  <ConsumptionChart entityId={g.today?.entity_id} load={fetchDailyUsage} />
+                </div>
+              </details>
             </Section>
           ),
   };

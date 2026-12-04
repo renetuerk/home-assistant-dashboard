@@ -34,6 +34,10 @@ export function HouseStatus({
   const waterOk = water.length === 0 || water.every((e) => !["on", "detected", "wet", "problem"].includes(e.state));
   const heatingOk = climate.length === 0 || climate.every((e) => !["unavailable", "unknown"].includes(e.state));
 
+  const issueCount = openSecurity.length + (smokeOk ? 0 : 1) + (waterOk ? 0 : 1) + (heatingOk ? 0 : 1);
+  const overallOk = connection === "connected" && issueCount === 0;
+  const overallText = connection !== "connected" ? "Verbindung prüfen" : issueCount === 0 ? "Alles in Ordnung" : `${issueCount} ${issueCount === 1 ? "Punkt braucht" : "Punkte brauchen"} Aufmerksamkeit`;
+
   const items: StatusItem[] = [
     { label: "Home Assistant", value: connection === "connected" ? "Verbunden" : connection === "connecting" ? "Verbinde …" : "Problem", ok: connection === "connected", icon: Wifi },
     { label: "Sicherheit", value: openSecurity.length === 0 ? (locked || security.length === 0 ? "Alles geschlossen" : "OK") : `${openSecurity.length} offen`, ok: openSecurity.length === 0, icon: openSecurity.length === 0 ? Lock : DoorClosed },
@@ -43,18 +47,20 @@ export function HouseStatus({
   ];
 
   return (
-    <div className="tile flex flex-col gap-4 p-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="font-medium">Hausstatus</div>
-          <div className="text-xs text-muted-foreground">Wichtige Zustände auf einen Blick</div>
+    <div className="tile flex flex-col gap-4 p-5 sm:p-6">
+      <div className="flex items-center gap-4">
+        <div className={cn("grid size-12 shrink-0 place-items-center rounded-full bg-secondary", overallOk ? "text-success" : "text-destructive")}>
+          {overallOk ? <CheckCircle2 className="size-6" /> : <CircleAlert className="size-6" />}
         </div>
-        <CheckCircle2 className="size-5 text-primary" />
+        <div className="min-w-0">
+          <div className="font-display text-2xl">Hausstatus</div>
+          <div className={cn("mt-1 text-base font-medium", overallOk ? "text-success" : "text-destructive")}>{overallText}</div>
+        </div>
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
         {items.map(({ label, value, ok, icon: Icon }) => (
-          <div key={label} className="flex items-center gap-3 rounded-xl bg-secondary p-3">
+          <div key={label} className="flex min-h-14 items-center gap-3 rounded-xl bg-secondary p-3">
             <Icon className={cn("size-4 shrink-0", ok ? "text-success" : "text-destructive")} />
             <div className="min-w-0">
               <div className="text-sm">{label}</div>
