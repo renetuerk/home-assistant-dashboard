@@ -31,7 +31,7 @@ export function defaultLayout(): DashboardLayout {
   return {
     main: WIDGETS.filter((w) => w.column === "main").map((w) => w.id),
     side: WIDGETS.filter((w) => w.column === "side").map((w) => w.id),
-    hidden: ["summary", "consumers", "consumption-anomalies", "climate-sensors", "persons", "energy-tips"],
+    hidden: ["summary", "consumers", "consumption-anomalies", "climate-sensors", "persons"],
     favorites: [],
   };
 }
