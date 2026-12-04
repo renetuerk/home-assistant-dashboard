@@ -207,7 +207,7 @@ export function EnergyFlowTile({ power, pv }: { power: HassEntity | undefined; p
   );
 }
 
-export function EnergySurplusTile({ states }: { states: Record<string, HassEntity> }) {
+export function EnergySurplusTile({ states, call }: { states: Record<string, HassEntity>; call?: Call }) {
   const entries = Object.values(states);
   const find = (re: RegExp) => entries.find((e) => /^(switch|climate)\./.test(e.entity_id) && re.test(`${e.entity_id} ${e.attributes.friendly_name ?? ""}`));
   const candidates = [
@@ -221,8 +221,7 @@ export function EnergySurplusTile({ states }: { states: Record<string, HassEntit
   if (!candidates.length) return null;
   const pv = entries.find((e) => /^(sensor)\./.test(e.entity_id) && /pv|solar|photovoltaik|wechselrichter/i.test(`${e.entity_id} ${e.attributes.friendly_name ?? ""}`) && ["W","kW"].includes(String(e.attributes.unit_of_measurement ?? "")));
   const use = entries.find((e) => /^(sensor)\./.test(e.entity_id) && /hausverbrauch|haus verbrauch|consumption|netzbezug/i.test(`${e.entity_id} ${e.attributes.friendly_name ?? ""}`) && ["W","kW"].includes(String(e.attributes.unit_of_measurement ?? "")));
-  const pvW = Math.max(0, Number(pv?.state ?? 0));
-  const useW = Math.max(0, Number(use?.state ?? 0));
+  const powerInW = (e?: HassEntity) => {\n    const value = Number(e?.state);\n    const unit = String(e?.attributes.unit_of_measurement ?? "");\n    if (!Number.isFinite(value)) return 0;\n    return unit === "kW" ? value * 1000 : unit === "MW" ? value * 1_000_000 : value;\n  };\n  const pvW = Math.max(0, powerInW(pv));\n  const useW = Math.max(0, powerInW(use));
   const surplus = Math.max(0, pvW - useW);
   const active = candidates.filter((x) => ["on","heat","heating","open"].includes(x.e!.state));
   const recommendation = surplus >= 1000 ? "Guter Zeitpunkt für einen größeren Verbraucher" : surplus >= 450 ? "PV-Überschuss für flexible Verbraucher verfügbar" : "Aktuell wenig PV-Überschuss";
