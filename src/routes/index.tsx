@@ -229,6 +229,8 @@ function Dashboard() {
         smokeAlarm={smokeAlarm}
         peopleHome={g.persons.filter((e) => e.state === "home").length}
         hour={hour}
+        lights={g.lights}
+        call={callService}
       />
     ),
     favorites: (
