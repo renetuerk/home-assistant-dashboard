@@ -227,6 +227,8 @@ function Dashboard() {
         openCount={openSec}
         lightsOn={lightsOn}
         smokeAlarm={smokeAlarm}
+        peopleHome={g.persons.filter((e) => e.state === "home").length}
+        hour={hour}
       />
     ),
     favorites: (
