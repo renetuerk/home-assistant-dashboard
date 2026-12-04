@@ -1,4 +1,4 @@
-import { Cloud, CloudRain, CloudSun, Droplets, Flame, Home, Moon, Sun, Thermometer, Wind, X } from "lucide-react";
+import { Cloud, CloudRain, CloudSun, Droplets, Flame, Home, Moon, Sun, Thermometer, Wind } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { HassEntity } from "@/lib/ha";
 
@@ -193,6 +193,7 @@ export function HeatingContext({
   areas: Record<string, string>;
   selectedRoom: string | null;
   onOpenRoom?: (room: string) => void;
+  call?: Call;
 }) {
   const outside = temperature(weather?.attributes.temperature);
   const nobodyHome = persons.length > 0 && !persons.some((e) => e.state === "home");
@@ -255,6 +256,34 @@ export function HeatingContext({
           <div className="flex items-center gap-2 text-xs text-muted-foreground"><Thermometer className="size-3.5" /> Temperatur</div>
           <div className="mt-1 font-medium">{coldCount > 0 ? `${coldCount} Raum${coldCount === 1 ? "" : "e"} unter Ziel` : "Alle im Zielbereich"}</div>
         </div>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2">
+        {relevant.map((item) => {
+          const label = item.room ?? item.entity.attributes.friendly_name ?? "Raum";
+          const set = (target: number) => call?.("climate", "set_temperature", { entity_id: item.entity.entity_id, temperature: target });
+          return (
+            <div key={item.entity.entity_id} className={cn("rounded-2xl bg-secondary p-4", item.heating && "ring-1 ring-primary/30")}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-medium">{label}</div>
+                  <div className="mt-1 flex items-baseline gap-1">
+                    <span className="font-display text-4xl leading-none">{item.current.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</span>
+                    <span className="text-sm text-muted-foreground">°C</span>
+                  </div>
+                </div>
+                <span className={cn("rounded-full px-2.5 py-1 text-xs", item.heating ? "bg-primary/10 text-primary" : "bg-background text-muted-foreground")}>
+                  {item.heating ? "Heizt" : item.entity.state === "off" ? "Aus" : "Bereit"}
+                </span>
+              </div>
+              <div className="mt-4 flex items-center justify-between rounded-full bg-background p-1">
+                <button type="button" disabled={!call} onClick={() => set(item.target - 0.5)} className="grid size-10 place-items-center rounded-full hover:bg-accent disabled:opacity-40" aria-label={`In ${label} kälter`}>−</button>
+                <span className="text-sm">Ziel {item.target.toLocaleString("de-DE", { maximumFractionDigits: 1 })}°</span>
+                <button type="button" disabled={!call} onClick={() => set(item.target + 0.5)} className="grid size-10 place-items-center rounded-full hover:bg-accent disabled:opacity-40" aria-label={`In ${label} wärmer`}>+</button>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {(windowCount > 0 || nobodyHome || onOpenRoom) && (
