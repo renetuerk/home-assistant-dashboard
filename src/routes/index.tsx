@@ -209,8 +209,8 @@ function Dashboard() {
   const lightsOn = g.lights.filter((e) => e.state === "on").length;
   const openSec =
     g.security.filter((e) => {
-      if (e.domain === "lock") return e.state !== "locked";
-      if (e.domain === "binary_sensor") return ["door", "window", "garage_door"].includes(e.attributes.device_class) && e.state === "on";
+      if (e.entity_id.startsWith("lock.")) return e.state !== "locked";
+      if (e.entity_id.startsWith("binary_sensor.")) return ["door", "window", "garage_door"].includes(e.attributes.device_class) && e.state === "on";
       return false;
     }).length +
     g.covers.filter((e) => ["open", "opening", "closing"].includes(e.state)).length;

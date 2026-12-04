@@ -22,11 +22,11 @@ export function HouseStatus({
   climate: HassEntity[];
   water: HassEntity[];
 }) {
-  const locked = security.filter((e) => e.domain === "lock").every((e) => e.state === "locked");
+  const locked = security.filter((e) => e.entity_id.startsWith("lock.")).every((e) => e.state === "locked");
   const openSecurity = security.filter((e) =>
-    e.domain === "lock"
+    e.entity_id.startsWith("lock.")
       ? e.state !== "locked"
-      : e.domain === "cover"
+      : e.entity_id.startsWith("cover.")
         ? ["open", "opening"].includes(e.state)
         : ["on", "open", "unlocked", "detected"].includes(e.state),
   );

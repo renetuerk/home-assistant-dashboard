@@ -21,7 +21,7 @@ function formatTemperature(value: number | null) {
   return value == null ? "–" : `${value.toLocaleString("de-DE", { maximumFractionDigits: 1 })} °C`;
 }
 
-export function WeatherContext({ weather }: { weather?: HassEntity }) {
+export function WeatherContext({ weather }: { weather?: HassEntity | undefined }) {
   if (!weather) return null;
   const Icon = weatherIcon[weather.state] ?? Cloud;
   const temp = temperature(weather.attributes.temperature);
@@ -71,7 +71,7 @@ type HeatingItem = { entity: HassEntity; room: string | null; current: number; t
 function isHeating(e: HassEntity) { return e.attributes.hvac_action === "heating" || e.state === "heating"; }
 const EXCLUDED_HEATING_ROOMS = new Set(["garage"]);
 function isOpenWindow(e: HassEntity) {
-  return e.domain === "binary_sensor" && e.attributes.device_class === "window" && e.state === "on";
+  return e.entity_id.startsWith("binary_sensor.") && e.attributes.device_class === "window" && e.state === "on";
 }
 function heatingText(item: HeatingItem, outside: number | null, nobodyHome: boolean) {
   const delta = item.target - item.current;
@@ -83,7 +83,7 @@ function heatingText(item: HeatingItem, outside: number | null, nobodyHome: bool
 }
 
 export function HeatingContext({ climate, security, weather, persons, areas, selectedRoom, onOpenRoom, call }: {
-  climate: HassEntity[]; security: HassEntity[]; weather?: HassEntity; persons: HassEntity[];
+  climate: HassEntity[]; security: HassEntity[]; weather?: HassEntity | undefined; persons: HassEntity[];
   areas: Record<string, string>; selectedRoom: string | null; onOpenRoom?: (room: string) => void; call?: Call;
 }) {
   const outside = temperature(weather?.attributes.temperature);

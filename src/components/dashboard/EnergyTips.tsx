@@ -11,7 +11,7 @@ function powerValue(entity?: HassEntity) {
   return unit === "kW" ? value * 1000 : unit === "MW" ? value * 1_000_000 : value;
 }
 
-export function EnergyTips({ pv, power, today, states }: { pv?: HassEntity; power?: HassEntity; today?: HassEntity; states: Record<string, HassEntity> }) {
+export function EnergyTips({ pv, power, today, states }: { pv?: HassEntity | undefined; power?: HassEntity | undefined; today?: HassEntity | undefined; states: Record<string, HassEntity> }) {
   const tip = useMemo<Tip | null>(() => {
     const pvW = powerValue(pv);
     const loadW = powerValue(power);

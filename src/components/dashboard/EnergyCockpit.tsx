@@ -59,7 +59,7 @@ export function EnergyCockpit({
         <Gauge className="size-5 text-primary" />
       </div>
 
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2">
         <div className="rounded-xl bg-secondary p-3">
           <Sun className="mb-1.5 size-4 text-primary" />
           <div className="font-display text-2xl">{formatPower(pvW)}</div>

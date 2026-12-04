@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   connection: "demo" | "connecting" | "connected" | "error";
-  pv?: HassEntity;
-  power?: HassEntity;
-  weather?: HassEntity;
+  pv?: HassEntity | undefined;
+  power?: HassEntity | undefined;
+  weather?: HassEntity | undefined;
   climate?: HassEntity[];
   security?: HassEntity[];
   areas?: Record<string, string>;
@@ -40,7 +40,7 @@ function isHeating(entity: HassEntity) {
 }
 
 function isOpenWindow(entity: HassEntity) {
-  return entity.domain === "binary_sensor" && entity.attributes.device_class === "window" && entity.state === "on";
+  return entity.entity_id.startsWith("binary_sensor.") && entity.attributes.device_class === "window" && entity.state === "on";
 }
 
 const EXCLUDED_HEATING_ROOMS = new Set(["garage"]);
@@ -132,7 +132,7 @@ export function SmartCoach({
     action = "Fenster schließen oder die Heizung im betroffenen Raum prüfen.";
     priority = "Heizung";
   } else if (coldRooms.length > 0) {
-    const room = coldRooms[0];
+    const room = coldRooms[0]!;
     icon = Thermometer;
     title = "Ein Raum wird kühl";
     text = `${room.room || "Ein Raum"} hat ${formatTemperature(room.current)} bei einem Ziel von ${formatTemperature(room.target)}.`;
