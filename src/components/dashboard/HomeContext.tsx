@@ -185,6 +185,7 @@ export function HeatingContext({
   areas,
   selectedRoom,
   onOpenRoom,
+  call,
 }: {
   climate: HassEntity[];
   security: HassEntity[];
