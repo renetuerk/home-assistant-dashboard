@@ -346,7 +346,7 @@ function Dashboard() {
       {!editing && (
         <div className="flex flex-col gap-3">
           <RoomStrip rooms={rooms} selected={room} onSelect={setRoom} />
-          <div className="grid gap-3 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+          <div className="grid gap-3 items-start md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
             <WeatherContext weather={g.weather} />
             <HeatingContext
               climate={g.climate}
