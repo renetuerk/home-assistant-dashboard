@@ -220,6 +220,28 @@ export function SmartCoach({
 
   const Icon = icon;
   const canSwitchOffLights = canAct && lightsOn > 0 && lights.some((e) => e.state === "on");
+  const coldRoom = coldRooms[0];
+  const canAdjustHeating = canAct && !!call;
+  const raiseHeating = () => {
+    if (!coldRoom || !call) return;
+    const max = temperature(coldRoom.entity.attributes.max_temp) ?? 30;
+    const target = Math.min(max, Math.round((coldRoom.target + 0.5) * 2) / 2);
+    call("climate", "set_temperature", { entity_id: coldRoom.entity.entity_id, temperature: target });
+  };
+  const lowerHeating = () => {
+    if (!coldRoom || !call) return;
+    const min = temperature(coldRoom.entity.attributes.min_temp) ?? 5;
+    const target = Math.max(min, Math.round((coldRoom.target - 0.5) * 2) / 2);
+    call("climate", "set_temperature", { entity_id: coldRoom.entity.entity_id, temperature: target });
+  };
+  const lowerAllHeating = () => {
+    if (!call) return;
+    heatingItems.filter((item) => item.heating).forEach((item) => {
+      const min = temperature(item.entity.attributes.min_temp) ?? 5;
+      const target = Math.max(min, Math.round((item.target - 2) * 2) / 2);
+      call("climate", "set_temperature", { entity_id: item.entity.entity_id, temperature: target });
+    });
+  };
   const switchOffLights = () => {
     if (!call) return;
     const onLights = lights.filter((e) => e.state === "on");
@@ -247,6 +269,23 @@ export function SmartCoach({
           <div className="mt-4 rounded-xl bg-secondary/60 px-4 py-3">
             <p className="text-sm font-medium">Mein Vorschlag</p>
             <p className="mt-1 text-sm leading-relaxed">{action}</p>
+            {priority === "Heizung" && coldRoom && coldRoom.target - coldRoom.current >= 1 && canAdjustHeating && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" onClick={raiseHeating} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]">
+                  <Flame className="size-4" />
+                  Zieltemperatur +0,5 °
+                </button>
+                <button type="button" onClick={lowerHeating} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-secondary px-4 py-2 text-sm font-medium transition-transform active:scale-[0.98]">
+                  Zieltemperatur −0,5 °
+                </button>
+              </div>
+            )}
+            {priority === "Heizung" && nobodyHome && heatingRunning && outside != null && outside <= 8 && canAdjustHeating && (
+              <button type="button" onClick={lowerAllHeating} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]">
+                <Flame className="size-4" />
+                Heizung um 2 °C absenken
+              </button>
+            )}
             {canSwitchOffLights && (peopleHome === 0 || night || lightsOn >= 3) && (
               <button
                 type="button"
