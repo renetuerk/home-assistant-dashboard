@@ -37,6 +37,7 @@ import { CameraMotionIndicator } from "@/components/dashboard/CameraMotionIndica
 import { ConnectionStatusIndicator } from "@/components/dashboard/ConnectionStatusIndicator";
 import { HouseStatus } from "@/components/dashboard/HouseStatus";
 import { EnergyCockpit } from "@/components/dashboard/EnergyCockpit";
+import { SmartCoach } from "@/components/dashboard/SmartCoach";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -211,6 +212,17 @@ function Dashboard() {
   const favoriteEntities = layout.favorites.map((id) => states[id]).filter((e): e is HassEntity => !!e);
   const favoriteCandidates = [...g.lights, ...g.covers, ...g.climate];
   const widgets: Record<WidgetId, React.ReactNode> = {
+    "smart-coach": (
+      <SmartCoach
+        connection={status}
+        pv={g.pv}
+        power={g.power}
+        weather={g.weather}
+        openCount={openSec}
+        lightsOn={lightsOn}
+        smokeAlarm={smokeAlarm}
+      />
+    ),
     favorites: (
       <>
         {editing && <FavoritePicker candidates={favoriteCandidates} favorites={layout.favorites} onToggle={(id) => updateLayout((l) => toggleFavorite(l, id))} />}
