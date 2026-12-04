@@ -45,15 +45,17 @@ export function WeatherContext({ weather }: { weather?: HassEntity }) {
   const wind = temperature(weather.attributes.wind_speed);
 
   return (
-    <section aria-label="Aktuelles Wetter" className="tile flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3.5 sm:px-5">
+    <section aria-label="Aktuelles Wetter" className="tile flex min-h-0 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
       <div className="flex items-center gap-3">
-        <Icon className="size-8 text-primary" strokeWidth={1.5} />
+        <Icon className="size-6 text-primary" strokeWidth={1.5} />
         <div>
-          <div className="font-display text-3xl leading-none">{formatTemperature(temp)}</div>
-          <div className="mt-1 text-sm text-muted-foreground">{weatherText[weather.state] ?? weather.state}</div>
+          <div className="flex items-baseline gap-2">
+            <div className="font-display text-2xl leading-none">{formatTemperature(temp)}</div>
+            <div className="text-sm text-muted-foreground">{weatherText[weather.state] ?? weather.state}</div>
+          </div>
         </div>
       </div>
-      <div className="hidden h-9 w-px bg-border sm:block" />
+      <div className="hidden h-6 w-px bg-border sm:block" />
       {humidity != null && (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Droplets className="size-4 text-cool" />
@@ -229,45 +231,43 @@ export function HeatingContext({
   const windowCount = items.filter((item) => item.windowOpen && item.heating).length;
 
   return (
-    <section aria-label="Heizung" className="tile flex flex-col gap-4 p-4 sm:p-5">
-      <div className="flex flex-wrap items-start gap-4">
-        <div className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-secondary", message.tone)}>
-          <Flame className="size-5" />
+    <section aria-label="Heizung" className="tile flex min-h-0 flex-col gap-3 px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-secondary", message.tone)}>
+          <Flame className="size-4" />
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-display text-2xl">Heizung</h2>
-            <span className={cn("rounded-full bg-secondary px-2.5 py-1 text-xs", message.tone)}>
-              {heatingCount > 0 ? `${heatingCount} aktiv` : "kein Heizbetrieb"}
-            </span>
-          </div>
-          <p className={cn("mt-1 text-lg font-medium", message.tone)}>{message.title}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{message.detail}</p>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <h2 className="font-display text-xl">Heizung</h2>
+          <span className={cn("rounded-full bg-secondary px-2 py-0.5 text-xs", message.tone)}>
+            {heatingCount > 0 ? `${heatingCount} aktiv` : "kein Heizbetrieb"}
+          </span>
         </div>
+        <p className={cn("text-sm font-medium", message.tone)}>{message.title}</p>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="flex gap-2 overflow-x-auto pb-0.5">
         {relevant.map((item) => {
           const label = item.room ?? item.entity.attributes.friendly_name ?? "Raum";
           const set = (target: number) => call?.("climate", "set_temperature", { entity_id: item.entity.entity_id, temperature: target });
           return (
-            <div key={item.entity.entity_id} className={cn("rounded-2xl bg-secondary p-4", item.heating && "ring-1 ring-primary/30")}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-medium">{label}</div>
-                  <div className="mt-1 flex items-baseline gap-1">
-                    <span className="font-display text-4xl leading-none">{item.current.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</span>
-                    <span className="text-sm text-muted-foreground">°C</span>
-                  </div>
-                </div>
-                <span className={cn("rounded-full px-2.5 py-1 text-xs", item.heating ? "bg-primary/10 text-primary" : "bg-background text-muted-foreground")}>
+            <div key={item.entity.entity_id} className={cn("min-w-[210px] flex-1 rounded-xl bg-secondary px-3 py-2.5", item.heating && "ring-1 ring-primary/30")}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 truncate text-sm font-medium">{label}</div>
+                <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px]", item.heating ? "bg-primary/10 text-primary" : "bg-background text-muted-foreground")}>
                   {item.heating ? "Heizt" : item.entity.state === "off" ? "Aus" : "Bereit"}
                 </span>
               </div>
-              <div className="mt-4 flex items-center justify-between rounded-full bg-background p-1">
-                <button type="button" disabled={!call} onClick={() => set(item.target - 0.5)} className="grid size-10 place-items-center rounded-full hover:bg-accent disabled:opacity-40" aria-label={`In ${label} kälter`}>−</button>
-                <span className="text-sm">Ziel {item.target.toLocaleString("de-DE", { maximumFractionDigits: 1 })}°</span>
-                <button type="button" disabled={!call} onClick={() => set(item.target + 0.5)} className="grid size-10 place-items-center rounded-full hover:bg-accent disabled:opacity-40" aria-label={`In ${label} wärmer`}>+</button>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <div className="flex items-baseline gap-1">
+                  <span className="font-display text-2xl leading-none">{item.current.toLocaleString("de-DE", { maximumFractionDigits: 1 })}</span>
+                  <span className="text-xs text-muted-foreground">°C</span>
+                  <span className="mx-1 text-muted-foreground">→</span>
+                  <span className="text-sm">Ziel {item.target.toLocaleString("de-DE", { maximumFractionDigits: 1 })}°</span>
+                </div>
+                <div className="flex shrink-0 items-center rounded-full bg-background p-0.5">
+                  <button type="button" disabled={!call} onClick={() => set(item.target - 0.5)} className="grid size-7 place-items-center rounded-full text-sm hover:bg-accent disabled:opacity-40" aria-label={`In ${label} kälter`}>−</button>
+                  <button type="button" disabled={!call} onClick={() => set(item.target + 0.5)} className="grid size-7 place-items-center rounded-full text-sm hover:bg-accent disabled:opacity-40" aria-label={`In ${label} wärmer`}>+</button>
+                </div>
               </div>
             </div>
           );
@@ -275,17 +275,15 @@ export function HeatingContext({
       </div>
 
       {(windowCount > 0 || nobodyHome || onOpenRoom) && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-border/50 pt-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/50 pt-2">
           {windowCount > 0 && (
-            <span className="text-sm text-primary">
-              {windowCount} Fenster bei laufender Heizung
-            </span>
+            <span className="text-xs text-primary">{windowCount} Fenster bei laufender Heizung</span>
           )}
           {nobodyHome && outside != null && outside <= 8 && (
-            <span className="text-sm text-muted-foreground">Niemand zuhause · Absenken prüfen</span>
+            <span className="text-xs text-muted-foreground">Niemand zuhause · Absenken prüfen</span>
           )}
           {selectedRoom && onOpenRoom && (
-            <button type="button" onClick={() => onOpenRoom(selectedRoom)} className="ml-auto rounded-lg bg-secondary px-3 py-2 text-xs font-medium hover:bg-accent">
+            <button type="button" onClick={() => onOpenRoom(selectedRoom)} className="ml-auto rounded-lg bg-secondary px-2.5 py-1.5 text-xs font-medium hover:bg-accent">
               {selectedRoom} öffnen
             </button>
           )}
@@ -293,4 +291,3 @@ export function HeatingContext({
       )}
     </section>
   );
-}
