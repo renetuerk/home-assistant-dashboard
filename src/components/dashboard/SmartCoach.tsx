@@ -1,0 +1,100 @@
+import { Lightbulb, ShieldCheck, Sparkles, Sun, Thermometer, Wind, Zap } from "lucide-react";
+import type { HassEntity } from "@/lib/ha";
+import { cn } from "@/lib/utils";
+
+type Props = {
+  connection: "demo" | "connecting" | "connected" | "error";
+  pv?: HassEntity;
+  power?: HassEntity;
+  weather?: HassEntity;
+  openCount: number;
+  lightsOn: number;
+  smokeAlarm: number;
+};
+
+function powerValue(entity?: HassEntity) {
+  const value = Number(entity?.state);
+  const unit = String(entity?.attributes.unit_of_measurement ?? "");
+  if (!Number.isFinite(value)) return 0;
+  return unit === "kW" ? value * 1000 : value;
+}
+
+export function SmartCoach({ connection, pv, power, weather, openCount, lightsOn, smokeAlarm }: Props) {
+  const pvW = Math.max(0, powerValue(pv));
+  const useW = Math.max(0, powerValue(power));
+  const surplusW = Math.max(0, pvW - useW);
+  const weatherState = weather?.state ?? "";
+  const temperature = Number(weather?.attributes.temperature);
+  const rain = ["rainy", "pouring", "snowy", "lightning"].includes(weatherState);
+
+  let icon = Sparkles;
+  let title = "Alles ruhig";
+  let text = "Im Moment gibt es nichts Wichtiges zu tun.";
+  let detail = "Ich beobachte dein Zuhause und melde mich, wenn etwas auffällt.";
+  let tone = "text-success";
+
+  if (connection !== "connected" && connection !== "demo") {
+    icon = Zap;
+    title = "Verbindung prüfen";
+    text = "Home Assistant ist gerade nicht verbunden.";
+    detail = "Die Live-Daten können deshalb unvollständig sein.";
+    tone = "text-destructive";
+  } else if (smokeAlarm > 0) {
+    icon = ShieldCheck;
+    title = "Bitte sofort prüfen";
+    text = `${smokeAlarm} Rauchmelder melden einen Alarm.`;
+    detail = "Bitte zuerst die Meldung vor Ort prüfen.";
+    tone = "text-destructive";
+  } else if (openCount > 0) {
+    icon = ShieldCheck;
+    title = "Ein Blick lohnt sich";
+    text = `${openCount} ${openCount === 1 ? "Meldung ist" : "Meldungen sind"} noch offen.`;
+    detail = "Prüfe Türen, Fenster oder Abdeckungen, bevor du das Haus verlässt.";
+    tone = "text-primary";
+  } else if (surplusW >= 450) {
+    icon = Sun;
+    title = "Guter Zeitpunkt für PV";
+    text = `Du hast gerade etwa ${Math.round(surplusW).toLocaleString("de-DE")} W PV-Überschuss.`;
+    detail = "Wenn möglich, verschiebe einen flexiblen Verbraucher in diese Zeit.";
+    tone = "text-primary";
+  } else if (rain) {
+    icon = Wind;
+    title = "Heute besser drinnen";
+    text = "Draußen ist Regen oder unbeständiges Wetter.";
+    detail = Number.isFinite(temperature) ? `Aktuell sind es ${temperature.toLocaleString("de-DE", { maximumFractionDigits: 1 })} °C.` : "Ein Blick auf die Wettervorhersage lohnt sich.";
+    tone = "text-cool";
+  } else if (lightsOn >= 3) {
+    icon = Lightbulb;
+    title = "Kleiner Energiespar-Tipp";
+    text = `${lightsOn} Lichter sind gerade eingeschaltet.`;
+    detail = "Wenn Räume nicht genutzt werden, kannst du einige davon ausschalten.";
+    tone = "text-primary";
+  } else if (Number.isFinite(temperature) && temperature < 17) {
+    icon = Thermometer;
+    title = "Es ist eher kühl";
+    text = `Draußen sind es ${temperature.toLocaleString("de-DE", { maximumFractionDigits: 1 })} °C.`;
+    detail = "Wenn es zuhause ebenfalls kühl ist, prüfe die Heizung.";
+    tone = "text-cool";
+  }
+
+  const Icon = icon;
+
+  return (
+    <section aria-label="Smart Coach" className="tile p-5 sm:p-6">
+      <div className="flex items-start gap-4">
+        <div className={cn("grid size-12 shrink-0 place-items-center rounded-full bg-secondary", tone)}>
+          <Icon className="size-6" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-2xl font-normal">Smart Coach</h2>
+            <span className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground">Für dich</span>
+          </div>
+          <p className={cn("mt-3 text-xl font-medium leading-snug", tone)}>{title}</p>
+          <p className="mt-1 text-base leading-relaxed">{text}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{detail}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
