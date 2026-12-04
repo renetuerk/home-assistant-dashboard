@@ -221,7 +221,14 @@ export function EnergySurplusTile({ states, call }: { states: Record<string, Has
   if (!candidates.length) return null;
   const pv = entries.find((e) => /^(sensor)\./.test(e.entity_id) && /pv|solar|photovoltaik|wechselrichter/i.test(`${e.entity_id} ${e.attributes.friendly_name ?? ""}`) && ["W","kW"].includes(String(e.attributes.unit_of_measurement ?? "")));
   const use = entries.find((e) => /^(sensor)\./.test(e.entity_id) && /hausverbrauch|haus verbrauch|consumption|netzbezug/i.test(`${e.entity_id} ${e.attributes.friendly_name ?? ""}`) && ["W","kW"].includes(String(e.attributes.unit_of_measurement ?? "")));
-  const powerInW = (e?: HassEntity) => {\n    const value = Number(e?.state);\n    const unit = String(e?.attributes.unit_of_measurement ?? "");\n    if (!Number.isFinite(value)) return 0;\n    return unit === "kW" ? value * 1000 : unit === "MW" ? value * 1_000_000 : value;\n  };\n  const pvW = Math.max(0, powerInW(pv));\n  const useW = Math.max(0, powerInW(use));
+  const powerInW = (e?: HassEntity) => {
+    const value = Number(e?.state);
+    const unit = String(e?.attributes.unit_of_measurement ?? "");
+    if (!Number.isFinite(value)) return 0;
+    return unit === "kW" ? value * 1000 : unit === "MW" ? value * 1_000_000 : value;
+  };
+  const pvW = Math.max(0, powerInW(pv));
+  const useW = Math.max(0, powerInW(use));
   const surplus = Math.max(0, pvW - useW);
   const active = candidates.filter((x) => ["on","heat","heating","open"].includes(x.e!.state));
   const recommendation = surplus >= 1000 ? "Guter Zeitpunkt für einen größeren Verbraucher" : surplus >= 450 ? "PV-Überschuss für flexible Verbraucher verfügbar" : "Aktuell wenig PV-Überschuss";
@@ -240,7 +247,9 @@ export function EnergySurplusTile({ states, call }: { states: Record<string, Has
           return <div key={e!.entity_id} className="flex items-center gap-2 rounded-xl bg-secondary px-2.5 py-2">
             <Icon className={cn("size-3.5", on ? "text-primary" : "text-muted-foreground")} />
             <span className="min-w-0 flex-1 truncate text-xs">{label}</span>
-            <span className={cn("text-[10px]", on ? "text-success" : "text-muted-foreground")}>{on ? "AN" : "AUS"}</span>
+            {surplus >= 450 && !on && call ? (
+              <button type="button" onClick={() => call(e!.entity_id.split(".")[0] ?? "switch", "turn_on", { entity_id: e!.entity_id })} className="rounded-lg bg-primary px-2 py-1 text-[10px] font-medium text-primary-foreground">Starten</button>
+            ) : <span className={cn("text-[10px]", on ? "text-success" : "text-muted-foreground")}>{on ? "AN" : "AUS"}</span>}
           </div>;
         })}
       </div>
