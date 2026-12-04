@@ -139,7 +139,7 @@ export function SmartCoach({
     detail = outside != null
       ? `Draußen sind es ${formatTemperature(outside)}. ${room.heating ? "Die Heizung läuft bereits." : "Die Heizung läuft dort derzeit nicht."}`
       : room.heating
-        ? "Die Heizung läuft bereits.";
+        ? "Die Heizung läuft bereits."
         : "Die Heizung läuft dort derzeit nicht.";
     tone = "text-cool";
     action = room.heating ? "Aktuell nichts ändern – die Raumtemperatur beobachten." : "Heizung im betroffenen Raum prüfen.";
