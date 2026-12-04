@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Settings, MapPin, X, LayoutGrid, Check, Maximize, Minimize, Bell, BellOff } from "lucide-react";
+import { Settings, LayoutGrid, Check, Maximize, Minimize, Bell, BellOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { loadDashboardStyle, saveDashboardStyle, type DashboardStyle } from "@/lib/dashboard-appearance";
 import { loadEnergyPrice, saveEnergyPrice } from "@/lib/energy-costs";
 import { loadConfig, saveConfig, useHomeAssistant, type HaConfig, type HassEntity } from "@/lib/ha";
@@ -38,6 +37,7 @@ import { ConnectionStatusIndicator } from "@/components/dashboard/ConnectionStat
 import { HouseStatus } from "@/components/dashboard/HouseStatus";
 import { EnergyCockpit } from "@/components/dashboard/EnergyCockpit";
 import { SmartCoach } from "@/components/dashboard/SmartCoach";
+import { HeatingContext, RoomStrip, WeatherContext } from "@/components/dashboard/HomeContext";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -340,22 +340,24 @@ function Dashboard() {
         </p>
       )}
 
+      {!editing && (
+        <div className="flex flex-col gap-4">
+          <WeatherContext weather={g.weather} />
+          <RoomStrip rooms={rooms} selected={room} onSelect={setRoom} />
+          <HeatingContext
+            climate={g.climate}
+            security={g.security}
+            weather={g.weather}
+            persons={g.persons}
+            areas={areas}
+            selectedRoom={room}
+          />
+        </div>
+      )}
+
       <div className="grid gap-8 lg:grid-cols-12">
         {(["main", "side"] as const).map((column) => (
           <div key={column} className={cn("flex flex-col gap-8", column === "main" ? "lg:col-span-8" : "lg:col-span-4")}>
-            {column === "main" && !editing && rooms.length > 1 && (
-            <nav aria-label="Räume" className="flex min-w-0 items-center gap-3">
-              <MapPin className="size-4 shrink-0 text-primary" />
-              <Select value={room ?? "all"} onValueChange={(value) => setRoom(value === "all" ? null : value)}>
-                <SelectTrigger aria-label="Raum auswählen" className="h-11 min-w-0 max-w-72 gap-3"><SelectValue /></SelectTrigger>
-                <SelectContent className="max-h-80 max-w-[calc(100vw-3rem)]">
-                  <SelectItem value="all">Alle Räume</SelectItem>
-                  {rooms.map((r) => <SelectItem key={r} value={r} className="min-h-11">{r}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              {room ? <Button variant="ghost" size="icon" aria-label="Raumfilter zurücksetzen" title="Alle Räume" onClick={() => setRoom(null)}><X /></Button> : <span className="shrink-0 text-xs text-muted-foreground">{rooms.length} Räume</span>}
-            </nav>
-          )}
             {layout[column].map((id) => (
               <WidgetFrame
                 key={id}
