@@ -104,6 +104,21 @@ stehen unter „Jetzt aktiv“, geschlossene im einklappbaren Bereich. Relais-Sc
 selben Home-Assistant-Gerät werden zugunsten des Covers ausgeblendet; ohne Gerätezuordnung
 gilt das nur bei identischen IDs hinter dem Punkt (Groß-/Kleinschreibung wird ignoriert).
 
+### Dauerbetrieb für Steckdosen und Kameraschalter
+
+Unter **Dauerbetrieb · Schalter & Steckdosen** in den Dashboard-Einstellungen kannst du
+jede `switch.*`- oder `light.*`-Entität markieren, die dauerhaft eingeschaltet bleiben
+soll – etwa eine smarte Steckdose für Kühlschrank oder Server oder einen
+`switch.*kameras_enabled`-Schalter. Die Suche findet Namen und Entitäts-IDs.
+
+Diese Geräte erscheinen in der Geräteübersicht unter **Dauerbetrieb**. Sie zählen nicht
+als eingeschaltete Lichter und werden weder vom Smart Coach noch vom Energie-Coach zum
+Ausschalten vorgeschlagen. Ihre Kacheln und auch etwaige Favoritenkacheln sind gegen
+versehentliches Schalten gesperrt; ein ausgeschaltetes Dauerbetrieb-Gerät wird mit
+„Aus · prüfen“ angezeigt. Die Auswahl gilt sofort, wird getrennt von der
+Home-Assistant-Verbindung im Browser gespeichert und bleibt daher auch im Demo-Modus
+oder nach dem Löschen der Verbindung erhalten.
+
 ### Kameras
 
 Kamerabilder bleiben ausgeblendet. Oben erscheint ausschließlich der Bewegungsstatus

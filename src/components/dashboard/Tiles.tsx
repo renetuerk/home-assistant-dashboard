@@ -43,17 +43,21 @@ export function Section({ title, children, className }: { title: string; childre
   );
 }
 
-export function LightTile({ e, call }: { e: HassEntity; call: Call }) {
+export function LightTile({ e, call, alwaysOn = false }: { e: HassEntity; call: Call; alwaysOn?: boolean }) {
   const on = e.state === "on";
   const domain = e.entity_id.split(".")[0] ?? "";
   const pct = e.attributes.brightness != null ? Math.round((e.attributes.brightness / 255) * 100) : on ? 100 : 0;
-  const dimmable = domain === "light" && e.attributes.brightness !== undefined;
+  const dimmable = !alwaysOn && domain === "light" && e.attributes.brightness !== undefined;
   const Icon = domain === "light" ? Lightbulb : Power;
+  const status = alwaysOn ? (on ? "Dauerbetrieb" : "Aus · prüfen") : on ? (dimmable ? `${pct}%` : "An") : "Aus";
   return (
-    <div className={cn("tile flex flex-col justify-between gap-2.5 p-3.5 min-h-28", on && "tile-on")}>
+    <div className={cn("tile flex min-h-28 flex-col justify-between gap-2.5 p-3.5", on && "tile-on")}>
       <button
+        type="button"
         onClick={() => call(domain, "toggle", { entity_id: e.entity_id })}
-        className="flex items-start justify-between text-left"
+        disabled={alwaysOn}
+        title={alwaysOn ? "Dauerbetrieb – Schalten im Dashboard gesperrt" : `${name(e)} schalten`}
+        className="flex items-start justify-between text-left disabled:cursor-default"
       >
         <span
           className={cn(
@@ -63,7 +67,7 @@ export function LightTile({ e, call }: { e: HassEntity; call: Call }) {
         >
           <Icon className="size-5" />
         </span>
-        <span className="text-sm text-muted-foreground">{on ? (dimmable ? `${pct}%` : "An") : "Aus"}</span>
+        <span className="text-right text-sm text-muted-foreground">{status}</span>
       </button>
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">{name(e)}</span>

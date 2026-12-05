@@ -1,1 +1,1 @@
-export const DASHBOARD_LAST_UPDATED = "08.11.2026";
+export const DASHBOARD_LAST_UPDATED = "05.12.2026";

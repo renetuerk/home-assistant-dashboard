@@ -245,8 +245,10 @@ export function SmartCoach({
   const switchOffLights = () => {
     if (!call) return;
     const onLights = lights.filter((e) => e.state === "on");
-    if (onLights.length === 0) return;
-    call("light", "turn_off", { entity_id: onLights.map((e) => e.entity_id) });
+    for (const domain of ["light", "switch"]) {
+      const ids = onLights.filter((e) => e.entity_id.startsWith(`${domain}.`)).map((e) => e.entity_id);
+      if (ids.length > 0) call(domain, "turn_off", { entity_id: ids });
+    }
   };
 
   return (
@@ -288,7 +290,7 @@ export function SmartCoach({
                 className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]"
               >
                 <Power className="size-4" />
-                Alle eingeschalteten Lichter ausschalten
+                Eingeschaltete Lichter & Schalter ausschalten
               </button>
             )}
           </div>

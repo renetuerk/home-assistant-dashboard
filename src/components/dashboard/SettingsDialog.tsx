@@ -7,6 +7,7 @@ import type { HaConfig, HassEntity } from "@/lib/ha";
 import { Checkbox } from "@/components/ui/checkbox";
 import { consumerMeters } from "@/lib/ha-consumers";
 import { cameraMotionCandidates } from "@/lib/ha-camera-motion";
+import { dashboardDevices, type EntityRegistryEntry } from "@/lib/ha-devices";
 import { dashboardStyles, type DashboardStyle } from "@/lib/dashboard-appearance";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -20,6 +21,9 @@ export function SettingsDialog({
   price,
   onPriceChange,
   states,
+  registry,
+  alwaysOnIds,
+  onAlwaysOnChange,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -30,6 +34,9 @@ export function SettingsDialog({
   price: number;
   onPriceChange: (price: number) => void;
   states: Record<string, HassEntity>;
+  registry: EntityRegistryEntry[];
+  alwaysOnIds: readonly string[];
+  onAlwaysOnChange: (ids: string[]) => void;
 }) {
   const [url, setUrl] = useState(config?.url ?? "http://homeassistant.local:8123");
   const [token, setToken] = useState(config?.token ?? "");
@@ -40,12 +47,23 @@ export function SettingsDialog({
   const [consumerIds, setConsumerIds] = useState(config?.consumerEntityIds ?? []);
   const [consumerSearch, setConsumerSearch] = useState("");
   const [cameraMotionEntity, setCameraMotionEntity] = useState(config?.cameraMotionEntity ?? "");
+  const [alwaysOnSearch, setAlwaysOnSearch] = useState("");
   const meters = consumerMeters(states);
   const filteredMeters = meters.filter((e) => {
     const query = consumerSearch.trim().toLocaleLowerCase("de-DE");
     if (!query) return true;
     return `${e.attributes.friendly_name ?? ""} ${e.entity_id}`.toLocaleLowerCase("de-DE").includes(query);
   });
+  const switchable = dashboardDevices(states, registry).lights;
+  const filteredSwitchable = switchable.filter((e) => {
+    const query = alwaysOnSearch.trim().toLocaleLowerCase("de-DE");
+    if (!query) return true;
+    return `${e.attributes.friendly_name ?? ""} ${e.entity_id}`.toLocaleLowerCase("de-DE").includes(query);
+  });
+  const switchableIds = [...new Set([
+    ...filteredSwitchable.map(e => e.entity_id),
+    ...alwaysOnIds.filter(id => !alwaysOnSearch.trim()),
+  ])];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
@@ -96,6 +114,30 @@ export function SettingsDialog({
           <label htmlFor="camera-motion-entity" className="text-sm">Kameras · Bewegungssensor</label>
           <Input id="camera-motion-entity" list="camera-motion-options" value={cameraMotionEntity} onChange={e => setCameraMotionEntity(e.target.value)} placeholder="z. B. binary_sensor.kamera_bewegung" />
           <datalist id="camera-motion-options">{cameraMotionCandidates(states).map(e => <option key={e.entity_id} value={e.entity_id}>{e.attributes.friendly_name ?? e.entity_id}</option>)}</datalist>
+        </div>
+        <div className="flex flex-col gap-3 border-t border-border pt-4">
+          <p className="text-sm">Dauerbetrieb · Schalter & Steckdosen</p>
+          <p className="text-xs text-muted-foreground">
+            Für smarte Steckdosen, Kamera-Enabled-Schalter und andere Geräte, die eingeschaltet bleiben sollen.
+            Sie werden nicht als Licht gezählt und weder vom Smart Coach noch vom Energie-Coach zum Ausschalten
+            vorgeschlagen. Ihre Kacheln sind gegen versehentliches Schalten gesperrt.
+          </p>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={alwaysOnSearch} onChange={(e) => setAlwaysOnSearch(e.target.value)} placeholder="Schalter oder Steckdose suchen …" aria-label="Dauerbetrieb suchen" className="pl-9" />
+          </div>
+          <div className="max-h-52 space-y-3 overflow-y-auto">
+            {switchableIds.map(id => <label key={id} className="flex items-start gap-3 text-sm">
+              <Checkbox
+                aria-label={`Dauerbetrieb: ${String(states[id]?.attributes.friendly_name ?? id)}`}
+                checked={alwaysOnIds.includes(id)}
+                onCheckedChange={checked => onAlwaysOnChange(checked === true ? [...new Set([...alwaysOnIds, id])] : alwaysOnIds.filter(value => value !== id))}
+              />
+              <span className="min-w-0 break-words">{states[id]?.attributes.friendly_name ?? id}<span className="block break-all text-xs text-muted-foreground">{id}</span></span>
+            </label>)}
+            {!switchableIds.length && <p className="text-xs text-muted-foreground">Keine passenden Schalter oder Steckdosen gefunden.</p>}
+          </div>
+          <p className="text-xs text-muted-foreground">Die Auswahl gilt sofort und bleibt unabhängig von der Verbindung auf diesem Gerät gespeichert.</p>
         </div>
         <div className="flex flex-col gap-3 border-t border-border pt-4">
           <p className="text-xs uppercase tracking-widest text-muted-foreground">Energie-Sensoren (optional)</p>

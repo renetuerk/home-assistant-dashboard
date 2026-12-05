@@ -32,6 +32,7 @@ import { loadNotificationsEnabled, newAlerts, notificationsSupported, requestNot
 import { loadKiosk, registerServiceWorker, saveKiosk, setFullscreen } from "@/lib/pwa";
 import { DropEnd, FavoritePicker, FavoriteTiles, WidgetFrame } from "@/components/dashboard/LayoutEditor";
 import { dashboardDevices } from "@/lib/ha-devices";
+import { loadAlwaysOnEntityIds, saveAlwaysOnEntityIds } from "@/lib/ha-device-preferences";
 import { CameraMotionIndicator } from "@/components/dashboard/CameraMotionIndicator";
 import { ConnectionStatusIndicator } from "@/components/dashboard/ConnectionStatusIndicator";
 import { HouseStatus } from "@/components/dashboard/HouseStatus";
@@ -68,8 +69,14 @@ function Dashboard() {
   const [open, setOpen] = useState(false);
   const [style, setStyle] = useState<DashboardStyle>("gold");
   const [price, setPrice] = useState(0.3);
+  const [alwaysOnIds, setAlwaysOnIds] = useState<string[]>([]);
   useEffect(() => setStyle(loadDashboardStyle()), []);
   useEffect(() => setPrice(loadEnergyPrice()), []);
+  useEffect(() => setAlwaysOnIds(loadAlwaysOnEntityIds()), []);
+  const updateAlwaysOn = (ids: string[]) => {
+    setAlwaysOnIds(ids);
+    saveAlwaysOnEntityIds(ids);
+  };
   useEffect(() => {
     document.documentElement.dataset["dashboardStyle"] = style;
   }, [style]);
@@ -149,7 +156,7 @@ function Dashboard() {
   const now = useClock();
 
   const g = useMemo(() => {
-    const devices = dashboardDevices(states, registry);
+    const devices = dashboardDevices(states, registry, alwaysOnIds);
     const all = Object.values(states).filter((e) => !e.attributes.hidden && e.state !== "unavailable");
     const d = (p: string) => all.filter((e) => e.entity_id.startsWith(p + "."));
     const sensors = d("sensor");
@@ -172,6 +179,7 @@ function Dashboard() {
     const month = (config?.monthEntity ? states[config.monthEntity] : undefined) ?? pick(/monat|month/i);
     return {
       lights: devices.lights,
+      alwaysOn: devices.alwaysOn,
       covers: devices.covers,
       climate: d("climate").filter((e) => {
         const room = areas[e.entity_id] ?? e.attributes.friendly_name ?? "";
@@ -193,15 +201,15 @@ function Dashboard() {
       ].slice(0, 10),
       smoke: d("binary_sensor").filter((e) => e.attributes.device_class === "smoke").slice(0, 12),
     };
-  }, [states, config, registry]);
+  }, [states, config, registry, alwaysOnIds]);
 
   const rooms = useMemo(() => {
-    const ids = [...g.lights, ...g.climate, ...g.security, ...g.smoke, ...g.covers].map((e) => areas[e.entity_id]).filter((a): a is string => !!a);
+    const ids = [...g.lights, ...g.alwaysOn, ...g.climate, ...g.security, ...g.smoke, ...g.covers].map((e) => areas[e.entity_id]).filter((a): a is string => !!a);
     return [...new Set(ids)].sort((a, b) => a.localeCompare(b, "de"));
   }, [g, areas]);
   const shown = useMemo(() => {
     const f = (l: HassEntity[]) => (room ? l.filter((e) => areas[e.entity_id] === room) : l);
-    return { lights: f(g.lights), climate: f(g.climate), security: f(g.security), smoke: f(g.smoke), covers: f(g.covers) };
+    return { lights: f(g.lights), alwaysOn: f(g.alwaysOn), climate: f(g.climate), security: f(g.security), smoke: f(g.smoke), covers: f(g.covers) };
   }, [g, room, areas]);
 
   const hour = now?.getHours() ?? 12;
@@ -219,12 +227,12 @@ function Dashboard() {
   const statusLabel = { demo: "Demo-Modus", connecting: "Verbinde …", connected: "Verbunden", error: error ?? "Fehler" }[status];
 
   const favoriteEntities = layout.favorites.map((id) => states[id]).filter((e): e is HassEntity => !!e);
-  const favoriteCandidates = [...g.lights, ...g.covers, ...g.climate];
+  const favoriteCandidates = [...g.lights, ...g.alwaysOn, ...g.covers, ...g.climate];
   const widgets: Record<WidgetId, React.ReactNode> = {
     favorites: (
       <>
         {editing && <FavoritePicker candidates={favoriteCandidates} favorites={layout.favorites} onToggle={(id) => updateLayout((l) => toggleFavorite(l, id))} />}
-        <FavoriteTiles entities={favoriteEntities} call={callService} />
+        <FavoriteTiles entities={favoriteEntities} call={callService} alwaysOnIds={alwaysOnIds} />
       </>
     ),
     devices: <ActivityOverview groups={shown} call={callService} />,
@@ -252,7 +260,7 @@ function Dashboard() {
             </Section>
           ),
     "house-status": <HouseStatus connection={status} security={g.security} smoke={g.smoke} climate={g.climate} water={Object.values(states).filter((e) => e.entity_id.startsWith("binary_sensor.") && /wasser|leak|leck|water/i.test(e.entity_id + " " + (e.attributes.friendly_name ?? "")))} />,
-    "energy-tips": <EnergyTips pv={g.pv} power={g.power} today={g.today} states={states} />,
+    "energy-tips": <EnergyTips pv={g.pv} power={g.power} today={g.today} lightsOn={lightsOn} />,
     energy: (g.power || g.pv) && (
             <Section title="Energie">
               <EnergyCockpit pv={g.pv} power={g.power} today={g.today} />
@@ -401,6 +409,9 @@ function Dashboard() {
         onOpenChange={setOpen}
         config={config}
         states={states}
+        registry={registry}
+        alwaysOnIds={alwaysOnIds}
+        onAlwaysOnChange={updateAlwaysOn}
         style={style}
         onStyleChange={(value) => { setStyle(value); saveDashboardStyle(value); }}
         price={price}

@@ -59,7 +59,7 @@ export function DropEnd({ onDrop }: { onDrop: () => void }) {
   );
 }
 
-export function FavoriteTiles({ entities, call }: { entities: HassEntity[]; call: Call }) {
+export function FavoriteTiles({ entities, call, alwaysOnIds = [] }: { entities: HassEntity[]; call: Call; alwaysOnIds?: readonly string[] }) {
   if (!entities.length) return null;
   return (
     <Section title="Favoriten">
@@ -68,7 +68,7 @@ export function FavoriteTiles({ entities, call }: { entities: HassEntity[]; call
           const domain = e.entity_id.split(".")[0];
           if (domain === "cover") return <CoverTile key={e.entity_id} e={e} call={call} />;
           if (domain === "climate") return <ClimateTile key={e.entity_id} e={e} call={call} />;
-          return <LightTile key={e.entity_id} e={e} call={call} />;
+          return <LightTile key={e.entity_id} e={e} call={call} alwaysOn={alwaysOnIds.includes(e.entity_id)} />;
         })}
       </div>
     </Section>

@@ -24,7 +24,7 @@ describe("dashboard layout", () => {
   });
 
   it("toggles hidden and favorites", () => {
-    expect(toggleHidden(toggleHidden(defaultLayout(), "energy"), "energy").hidden).toEqual([]);
+    expect(toggleHidden(toggleHidden(defaultLayout(), "energy"), "energy").hidden).toEqual(defaultLayout().hidden);
     expect(toggleFavorite(defaultLayout(), "light.a").favorites).toEqual(["light.a"]);
   });
 });

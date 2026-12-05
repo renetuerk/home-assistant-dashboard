@@ -7,7 +7,7 @@ import type { HassEntity } from "@/lib/ha";
 import { LightTile, Section, SecurityRow, SmokeRow } from "./Tiles";
 import { CoverTile } from "./CoverTile";
 
-type Groups = { lights: HassEntity[]; climate: HassEntity[]; security: HassEntity[]; smoke: HassEntity[]; covers: HassEntity[] };
+type Groups = { lights: HassEntity[]; alwaysOn: HassEntity[]; climate: HassEntity[]; security: HassEntity[]; smoke: HassEntity[]; covers: HassEntity[] };
 type Call = (domain: string, service: string, data: Record<string, any>) => void;
 
 function DeviceGroups({ groups, call }: { groups: Groups; call: Call }) {
@@ -15,6 +15,7 @@ function DeviceGroups({ groups, call }: { groups: Groups; call: Call }) {
     {groups.covers.length > 0 && <Section title="Tore & Rollläden"><div className="grid gap-4 md:grid-cols-2">{groups.covers.map(e => <CoverTile key={e.entity_id} e={e} call={call} />)}</div></Section>}
     {groups.smoke.length > 0 && <Section title="Rauchmelder"><div className="grid gap-2 md:grid-cols-2">{groups.smoke.map(e => <SmokeRow key={e.entity_id} e={e} />)}</div></Section>}
     {groups.security.length > 0 && <Section title="Sicherheit"><div className="grid gap-2 md:grid-cols-2">{groups.security.map(e => <SecurityRow key={e.entity_id} e={e} call={call} />)}</div></Section>}
+    {groups.alwaysOn.length > 0 && <Section title="Dauerbetrieb"><div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-5">{groups.alwaysOn.map(e => <LightTile key={e.entity_id} e={e} call={call} alwaysOn />)}</div></Section>}
     {groups.lights.length > 0 && <Section title="Licht & Schalter"><div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-5">{groups.lights.map(e => <LightTile key={e.entity_id} e={e} call={call} />)}</div></Section>}
   </div>;
 }
@@ -23,12 +24,13 @@ export function ActivityOverview({ groups, call }: { groups: Groups; call: Call 
   const [expanded, setExpanded] = useState(false);
   const select = (state: ReturnType<typeof activityOf>): Groups => ({
     lights: groups.lights.filter(e => activityOf(e) === state),
+    alwaysOn: groups.alwaysOn.filter(e => activityOf(e) === state),
     climate: groups.climate.filter(e => activityOf(e) === state),
     security: groups.security.filter(e => activityOf(e) === state),
     smoke: groups.smoke.filter(e => activityOf(e) === state),
     covers: groups.covers.filter(e => activityOf(e) === state),
   });
-  const count = (g: Groups) => g.lights.length + g.security.length + g.smoke.length + g.covers.length;
+  const count = (g: Groups) => g.lights.length + g.alwaysOn.length + g.security.length + g.smoke.length + g.covers.length;
   const active = select("active");
   const inactive = select("inactive");
   const unknown = select("unknown");

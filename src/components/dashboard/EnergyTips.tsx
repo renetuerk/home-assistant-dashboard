@@ -11,23 +11,22 @@ function powerValue(entity?: HassEntity) {
   return unit === "kW" ? value * 1000 : unit === "MW" ? value * 1_000_000 : value;
 }
 
-export function EnergyTips({ pv, power, today, states }: { pv?: HassEntity | undefined; power?: HassEntity | undefined; today?: HassEntity | undefined; states: Record<string, HassEntity> }) {
+export function EnergyTips({ pv, power, today, lightsOn }: { pv?: HassEntity | undefined; power?: HassEntity | undefined; today?: HassEntity | undefined; lightsOn: number }) {
   const tip = useMemo<Tip | null>(() => {
     const pvW = powerValue(pv);
     const loadW = powerValue(power);
     const todayKwh = Number(today?.state);
-    const active = Object.values(states).filter((e) => e.state === "on" && ["switch", "light"].some((d) => e.entity_id.startsWith(d + "."))).length;
 
     if (Number.isFinite(pvW) && Number.isFinite(loadW)) {
       const balance = pvW - loadW;
       if (balance >= 750) return { title: "PV jetzt nutzen", text: `Rund ${Math.round(balance).toLocaleString("de-DE")} W sind aktuell übrig.`, action: "Wenn möglich, einen flexiblen Verbraucher jetzt starten.", icon: "sun" };
       if (balance <= -1000) return { title: "Netzbezug reduzieren", text: `Das Haus benötigt aktuell rund ${Math.round(Math.abs(balance)).toLocaleString("de-DE")} W mehr als die PV liefert.`, action: "Größere Verbraucher möglichst in sonnige Zeiten verschieben.", icon: "zap" };
     }
-    if (active >= 8) return { title: "Verbraucher prüfen", text: `${active} Lichter oder Schalter sind gerade eingeschaltet.`, action: "Schalte nicht benötigte Verbraucher aus.", icon: "light" };
+    if (lightsOn >= 8) return { title: "Verbraucher prüfen", text: `${lightsOn} schaltbare Lichter oder Schalter sind gerade eingeschaltet.`, action: "Schalte nicht benötigte Verbraucher aus. Geräte mit Dauerbetrieb sind ausgenommen.", icon: "light" };
     if (Number.isFinite(todayKwh) && todayKwh > 15) return { title: "Tagesverbrauch im Blick behalten", text: `Heute wurden bereits ${todayKwh.toLocaleString("de-DE", { maximumFractionDigits: 1 })} kWh verbraucht.`, action: "Prüfe bei Gelegenheit, ob ein größerer Verbraucher ungewöhnlich lange läuft.", icon: "battery" };
-    if (Number.isFinite(todayKwh) && todayKwh > 0) return { title: "Verbrauch im grünen Bereich", text: `Bisher heute: ${todayKwh.toLocaleString("de-DE", { maximumFractionDigits: 1 })} kWh.`, action: "Kein Eingriff nötig – beobachte den Verbrauch einfach weiter.", icon: "light" };
+    if (Number.isFinite(todayKwh) && todayKwh > 0) return { title: "Verbrauch im grünen Bereich", text: `Bisher heute: ${todayKwh.toLocaleString("de-DE")} kWh.`, action: "Kein Eingriff nötig – beobachte den Verbrauch einfach weiter.", icon: "light" };
     return null;
-  }, [pv, power, today, states]);
+  }, [pv, power, today, lightsOn]);
 
   const Icon = tip?.icon === "sun" ? Sun : tip?.icon === "zap" ? Zap : tip?.icon === "battery" ? BatteryCharging : Lightbulb;
   return <section aria-label="Intelligente Energie-Tipps" className="tile min-w-0 p-4">

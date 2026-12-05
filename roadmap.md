@@ -17,4 +17,5 @@
 - [x] KI-Sensorauswahl, gespeicherte Auswahl und Zusammenfassung geprüft: Küchenfenster gefunden, Auswahl nach Neuladen erhalten; echte Gateway-Antwort mit simuliertem HA-Verlauf.
 - [x] Sichere Laufzeit-Weitergabe für Docker vorbereitet und Grenzen der lokalen Einrichtung dokumentiert.
 - [x] KI-Anleitung und Architekturhinweise vervollständigt; alle 61 Tests erfolgreich, schmale Anzeige ohne Überlauf, keine Browserfehler.
+- [x] Dauerbetrieb pro Schalter/Steckdose auswählbar machen; Smart Coach, Energie-Coach, Zählung und Schaltkacheln entsprechend ausnehmen (Auswahl, Sperre und Speicherung im Demo-Browser geprüft; echtes lokales HA hier nicht erreichbar).
 - [ ] KI auf dem lokalen Mac aktivieren und mit echten HA-Daten prüfen: blockiert durch fehlende sichere Übertragung des verwalteten KI-Schlüssels an die lokale Deployment-Umgebung; lokales HA hier nicht erreichbar.

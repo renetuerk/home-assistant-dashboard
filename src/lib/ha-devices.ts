@@ -8,7 +8,11 @@ export type EntityRegistryEntry = {
   disabled_by?: string | null;
 };
 
-export function dashboardDevices(states: Record<string, HassEntity>, registry: EntityRegistryEntry[]) {
+export function dashboardDevices(
+  states: Record<string, HassEntity>,
+  registry: EntityRegistryEntry[],
+  alwaysOnEntityIds: readonly string[] = [],
+) {
   const entries = new Map(registry.map(e => [e.entity_id, e]));
   const visible = Object.values(states).filter(e => {
     const entry = entries.get(e.entity_id);
@@ -17,7 +21,7 @@ export function dashboardDevices(states: Record<string, HassEntity>, registry: E
   const covers = visible.filter(e => e.entity_id.startsWith("cover."));
   const coverDevices = new Set(covers.map(e => entries.get(e.entity_id)?.device_id).filter(Boolean));
   const coverNames = new Set(covers.map(e => e.entity_id.split(".")[1]?.toLowerCase()));
-  const lights = visible.filter(e => {
+  const switchable = visible.filter(e => {
     if (!/^(light|switch)\./.test(e.entity_id)) return false;
     const entry = entries.get(e.entity_id);
     if (entry?.entity_category || /aioshelly_ble_integration/i.test(e.entity_id + " " + (e.attributes.friendly_name ?? ""))) return false;
@@ -27,5 +31,8 @@ export function dashboardDevices(states: Record<string, HassEntity>, registry: E
     }
     return true;
   });
-  return { lights, covers, cameras: visible.filter(e => e.entity_id.startsWith("camera.")) };
+  const alwaysOnIds = new Set(alwaysOnEntityIds);
+  const alwaysOn = switchable.filter(e => alwaysOnIds.has(e.entity_id));
+  const lights = switchable.filter(e => !alwaysOnIds.has(e.entity_id));
+  return { lights, alwaysOn, covers, cameras: visible.filter(e => e.entity_id.startsWith("camera.")) };
 }
