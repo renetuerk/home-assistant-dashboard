@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { loadDashboardStyle, loadSimpleMode, saveDashboardStyle, saveSimpleMode, SIMPLE_WIDGETS, type DashboardStyle } from "@/lib/dashboard-appearance";
 import { loadEnergyPrice, saveEnergyPrice } from "@/lib/energy-costs";
 import { loadConfig, saveConfig, useHomeAssistant, type HaConfig, type HassEntity } from "@/lib/ha";
-import { DASHBOARD_LAST_UPDATED } from "@/lib/version";
 import {
   EnergyCostTile,
   EnergyFlowTile,
