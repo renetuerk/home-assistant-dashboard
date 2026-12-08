@@ -2,6 +2,7 @@ export const dashboardStyles = [
   { id: "gold", label: "Dunkel & Gold" },
   { id: "graphite", label: "Graphit & Eis" },
   { id: "forest", label: "Dunkel & Salbei" },
+  { id: "daylight", label: "Hell & Kontrast" },
 ] as const;
 
 export type DashboardStyle = (typeof dashboardStyles)[number]["id"];
