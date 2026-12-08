@@ -151,3 +151,8 @@
   text-transform: uppercase;
   color: var(--color-muted-foreground);
 }
+
+/* Einfach-Modus: größere Schrift, hellerer Hinweistext, größere Tippflächen. */
+html[data-simple-mode="on"] { font-size: 118.75%; }
+html[data-simple-mode="on"] body { --muted-foreground: oklch(0.8 0.012 260); }
+html[data-simple-mode="on"] button { min-height: 2.75rem; }

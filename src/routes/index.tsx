@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Settings, LayoutGrid, Check, Maximize, Minimize, Bell, BellOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { loadDashboardStyle, saveDashboardStyle, type DashboardStyle } from "@/lib/dashboard-appearance";
+import { loadDashboardStyle, loadSimpleMode, saveDashboardStyle, saveSimpleMode, SIMPLE_WIDGETS, type DashboardStyle } from "@/lib/dashboard-appearance";
 import { loadEnergyPrice, saveEnergyPrice } from "@/lib/energy-costs";
 import { loadConfig, saveConfig, useHomeAssistant, type HaConfig, type HassEntity } from "@/lib/ha";
 import { DASHBOARD_LAST_UPDATED } from "@/lib/version";
@@ -70,7 +70,12 @@ function Dashboard() {
   const [style, setStyle] = useState<DashboardStyle>("gold");
   const [price, setPrice] = useState(0.3);
   const [alwaysOnIds, setAlwaysOnIds] = useState<string[]>([]);
+  const [simple, setSimple] = useState(true);
   useEffect(() => setStyle(loadDashboardStyle()), []);
+  useEffect(() => setSimple(loadSimpleMode()), []);
+  useEffect(() => {
+    document.documentElement.dataset["simpleMode"] = simple ? "on" : "off";
+  }, [simple]);
   useEffect(() => setPrice(loadEnergyPrice()), []);
   useEffect(() => setAlwaysOnIds(loadAlwaysOnEntityIds()), []);
   const updateAlwaysOn = (ids: string[]) => {
@@ -296,7 +301,8 @@ function Dashboard() {
             {greeting}
             <span className="text-primary">.</span>
           </h1>
-          <p className="mt-2 text-muted-foreground">
+          <p className="mt-2 text-lg text-muted-foreground">
+            {smokeAlarm === 0 && openSec === 0 && <span className="font-medium text-success">Alles in Ordnung · </span>}
             {lightsOn} {lightsOn === 1 ? "Licht ist" : "Lichter sind"} an · {openSec === 0 ? "Alles geschlossen" : `${openSec} offen`} · {smokeAlarm === 0 ? "Rauchmelder bereit" : `Rauchalarm: ${smokeAlarm}`}
           </p>
           <CameraMotionIndicator states={states} selected={config?.cameraMotionEntity} connection={status} />
@@ -310,7 +316,7 @@ function Dashboard() {
           </div>
           <div className="tile flex items-center gap-1 rounded-full p-1">
           {kiosk && <ConnectionStatusIndicator status={status} />}
-          {!kiosk && <>
+          {!kiosk && !simple && <>
             <Button variant="ghost" size="icon" aria-label={editing ? "Anordnen beenden" : "Layout anordnen"} title={editing ? "Fertig" : "Layout anordnen"} onClick={() => setEditing((v) => !v)} className="size-10 rounded-full">
               {editing ? <Check /> : <LayoutGrid />}
             </Button>
@@ -329,6 +335,7 @@ function Dashboard() {
               )}
             />
             {statusLabel}
+            {simple && <span className="text-muted-foreground">· Einstellungen</span>}
             <Settings className="size-4 text-muted-foreground" />
           </Button>}
           </div>
@@ -375,7 +382,7 @@ function Dashboard() {
       <div className="grid gap-8 lg:grid-cols-12">
         {(["main", "side"] as const).map((column) => (
           <div key={column} className={cn("flex flex-col gap-8", column === "main" ? "lg:col-span-8" : "lg:col-span-4")}>
-            {layout[column].map((id) => (
+            {layout[column].filter((id) => !simple || editing || (SIMPLE_WIDGETS as readonly string[]).includes(id)).map((id) => (
               <WidgetFrame
                 key={id}
                 label={WIDGETS.find((w) => w.id === id)?.label ?? id}
@@ -401,6 +408,18 @@ function Dashboard() {
           </div>
         ))}
       </div>
+      {simple && !editing && (
+        <details className="tile group p-4">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
+            <span>Mehr anzeigen: Verbrauch, Auswertungen, Tipps</span>
+            <span className="text-base text-muted-foreground group-open:hidden">Öffnen</span>
+            <span className="hidden text-base text-muted-foreground group-open:inline">Schließen</span>
+          </summary>
+          <div className="mt-6 grid gap-8 lg:grid-cols-2">
+            {[...layout.main, ...layout.side].filter((id) => !layout.hidden.includes(id) && !(SIMPLE_WIDGETS as readonly string[]).includes(id)).map((id) => <div key={id}>{widgets[id]}</div>)}
+          </div>
+        </details>
+      )}
       <SmokeAlarmOverlay alarms={g.smoke.filter((e) => e.state === "on")} />
       <NightClock now={now} />
       <SettingsDialog
@@ -412,6 +431,8 @@ function Dashboard() {
         registry={registry}
         alwaysOnIds={alwaysOnIds}
         onAlwaysOnChange={updateAlwaysOn}
+        simple={simple}
+        onSimpleChange={(on) => { setSimple(on); saveSimpleMode(on); }}
         style={style}
         onStyleChange={(value) => { setStyle(value); saveDashboardStyle(value); }}
         price={price}

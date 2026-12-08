@@ -24,6 +24,8 @@ export function SettingsDialog({
   registry,
   alwaysOnIds,
   onAlwaysOnChange,
+  simple,
+  onSimpleChange,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -37,6 +39,8 @@ export function SettingsDialog({
   registry: EntityRegistryEntry[];
   alwaysOnIds: readonly string[];
   onAlwaysOnChange: (ids: string[]) => void;
+  simple: boolean;
+  onSimpleChange: (on: boolean) => void;
 }) {
   const [url, setUrl] = useState(config?.url ?? "http://homeassistant.local:8123");
   const [token, setToken] = useState(config?.token ?? "");
@@ -75,6 +79,10 @@ export function SettingsDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3 border-b border-border pb-4">
+          <label className="flex items-start gap-3 rounded-xl bg-secondary p-3 text-sm">
+            <input type="checkbox" className="mt-1 size-5 accent-primary" checked={simple} onChange={(e) => onSimpleChange(e.target.checked)} />
+            <span><span className="font-medium">Einfache Ansicht</span><br /><span className="text-muted-foreground">Große Schrift, nur das Wichtigste, Sicherheitsabfrage beim Öffnen von Toren.</span></span>
+          </label>
           <label htmlFor="dashboard-style" className="text-sm">Stil</label>
           <Select value={style} onValueChange={(value) => {
             const selected = dashboardStyles.find((item) => item.id === value);

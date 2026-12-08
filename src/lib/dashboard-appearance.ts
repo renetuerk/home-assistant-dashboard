@@ -19,3 +19,16 @@ export function loadDashboardStyle(): DashboardStyle {
 export function saveDashboardStyle(style: DashboardStyle) {
   try { localStorage.setItem(KEY, style); } catch { /* Still usable without browser storage. */ }
 }
+const SIMPLE_KEY = "ha-dashboard-simple-mode";
+
+/** Simple mode: larger text, fewer areas, safer controls (target group 50+). Default on. */
+export function loadSimpleMode(): boolean {
+  try { return localStorage.getItem(SIMPLE_KEY) !== "off"; } catch { return true; }
+}
+
+export function saveSimpleMode(on: boolean) {
+  try { localStorage.setItem(SIMPLE_KEY, on ? "on" : "off"); } catch { /* Still usable without browser storage. */ }
+}
+
+/** Widgets shown directly in simple mode; everything else sits behind "Mehr anzeigen". */
+export const SIMPLE_WIDGETS = ["favorites", "devices", "house-status", "weather", "energy"] as const;
