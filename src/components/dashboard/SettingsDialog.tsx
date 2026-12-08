@@ -141,7 +141,7 @@ export function SettingsDialog({
           >
             <div className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-              <Input value={alwaysOnSearch} onChange={(e) => setAlwaysOnSearch(e.target.value)} placeholder="Gerät suchen …" aria-label="Gerät für Dauerbetrieb suchen" className={`${fieldClass} pl-12`} />
+              <Input value={alwaysOnSearch} onChange={(e) => setAlwaysOnSearch(e.target.value)} placeholder="Gerät suchen …" aria-label="Gerät suchen" className={`${fieldClass} pl-12`} />
             </div>
             <div className="max-h-64 space-y-2 overflow-y-auto">
               {switchableIds.map(id => <label key={id} className="flex min-h-14 cursor-pointer items-center gap-4 rounded-xl px-3 py-3 text-base hover:bg-secondary/70">
