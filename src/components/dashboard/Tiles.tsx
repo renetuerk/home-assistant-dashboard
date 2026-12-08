@@ -49,14 +49,14 @@ export function LightTile({ e, call, alwaysOn = false }: { e: HassEntity; call: 
   const pct = e.attributes.brightness != null ? Math.round((e.attributes.brightness / 255) * 100) : on ? 100 : 0;
   const dimmable = !alwaysOn && domain === "light" && e.attributes.brightness !== undefined;
   const Icon = domain === "light" ? Lightbulb : Power;
-  const status = alwaysOn ? (on ? "Dauerbetrieb" : "Aus · prüfen") : on ? (dimmable ? `${pct}%` : "An") : "Aus";
+  const status = alwaysOn ? (on ? "Bleibt immer an" : "Aus · prüfen") : on ? (dimmable ? `${pct}%` : "An") : "Aus";
   return (
     <div className={cn("tile flex min-h-28 flex-col justify-between gap-2.5 p-3.5", on && "tile-on")}>
       <button
         type="button"
         onClick={() => call(domain, "toggle", { entity_id: e.entity_id })}
         disabled={alwaysOn}
-        title={alwaysOn ? "Dauerbetrieb – Schalten im Dashboard gesperrt" : `${name(e)} schalten`}
+        title={alwaysOn ? "Bleibt immer an – Schalten im Dashboard gesperrt" : `${name(e)} schalten`}
         className="flex items-start justify-between text-left disabled:cursor-default"
       >
         <span
@@ -67,7 +67,7 @@ export function LightTile({ e, call, alwaysOn = false }: { e: HassEntity; call: 
         >
           <Icon className="size-5" />
         </span>
-        <span className="text-right text-sm text-muted-foreground">{status}</span>
+        <span className={cn("text-right text-sm", alwaysOn && !on ? "font-medium text-destructive" : alwaysOn && on ? "font-medium text-success" : "text-muted-foreground")}>{status}</span>
       </button>
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">{name(e)}</span>
@@ -183,7 +183,7 @@ export function EnergyFlowTile({ power, pv }: { power: HassEntity | undefined; p
       <div className="flex items-center justify-between">
         <span className="text-sm text-muted-foreground">Energiefluss</span>
         <span className={cn("text-sm font-medium", feedInW > 0 ? "text-primary" : gridW > 0 ? "text-cool" : "text-success")}>
-          {feedInW > 0 ? "Überschuss" : gridW > 0 ? "Netzbezug" : "ausgeglichen"}
+          {feedInW > 0 ? "Strom übrig" : gridW > 0 ? "Strom aus dem Netz" : "Passt genau"}
         </span>
       </div>
       <div className="grid grid-cols-3 items-center gap-2 text-center">
@@ -195,7 +195,7 @@ export function EnergyFlowTile({ power, pv }: { power: HassEntity | undefined; p
         <div className="text-muted-foreground">
           <div className="text-lg">→</div>
           <div className="text-[11px] tabular-nums">{fmt(ownW)}</div>
-          <div className="text-[10px] text-muted-foreground">Eigenverbrauch</div>
+          <div className="text-[10px] text-muted-foreground">Direkt genutzt</div>
         </div>
         <div className="rounded-xl bg-secondary p-2.5">
           <Zap className="mx-auto mb-1 size-5 text-cool" />
@@ -204,8 +204,8 @@ export function EnergyFlowTile({ power, pv }: { power: HassEntity | undefined; p
         </div>
       </div>
       <div className="flex items-center justify-between border-t border-border/50 pt-2 text-xs">
-        <span>{feedInW > 0 ? `↗ Einspeisung ${fmt(feedInW)}` : `↙ Netzbezug ${fmt(gridW)}`}</span>
-        <span className="text-muted-foreground">PV → Haus {Math.round(pvW ? ownW / pvW * 100 : 0)}%</span>
+        <span>{feedInW > 0 ? `↗ Ins Stromnetz ${fmt(feedInW)}` : `↙ Aus dem Stromnetz ${fmt(gridW)}`}</span>
+        <span className="text-muted-foreground">Vom eigenen Dach {Math.round(pvW ? ownW / pvW * 100 : 0)}%</span>
       </div>
     </div>
   );
@@ -276,7 +276,7 @@ export function EnergyTile({ power, pv, today, battery }: { power: HassEntity | 
       {pv && power && (
         <div>
           <div className="flex items-baseline justify-between">
-            <span className="text-sm text-muted-foreground">Eigenversorgung</span>
+            <span className="text-sm text-muted-foreground">Strom vom eigenen Dach</span>
             <span className="font-display text-2xl">{Math.round(ratio)}%</span>
           </div>
           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary">
