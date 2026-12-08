@@ -1,3 +1,4 @@
+import { faBolt, faHouse, faTemperatureHalf } from "@fortawesome/free-solid-svg-icons";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Settings, LayoutGrid, Check, Maximize, Minimize, Bell, BellOff, Power } from "lucide-react";
@@ -400,7 +401,7 @@ function Dashboard() {
           <details className="tile group">
             <summary className="flex min-h-20 cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
               <span className={cn("grid size-10 shrink-0 place-items-center rounded-full bg-secondary", openSec === 0 && smokeAlarm === 0 ? "text-success" : "text-destructive")}>
-                <span className="text-lg">⌂</span>
+                <FontAwesomeIcon icon={faHouse} className="text-lg" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">Zuhause</span>
@@ -420,7 +421,7 @@ function Dashboard() {
           <details className="tile group">
             <summary className="flex min-h-20 cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-primary">
-                <span className="text-lg">⚡</span>
+                <FontAwesomeIcon icon={faBolt} className="text-lg" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">Energie</span>
@@ -440,7 +441,7 @@ function Dashboard() {
           <details className="tile group">
             <summary className="flex min-h-20 cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-cool">
-                <span className="text-lg">°</span>
+                <FontAwesomeIcon icon={faTemperatureHalf} className="text-lg" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">Klima</span>
