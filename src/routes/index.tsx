@@ -72,6 +72,9 @@ function Dashboard() {
   const [alwaysOnIds, setAlwaysOnIds] = useState<string[]>([]);
   const [simple, setSimple] = useState(true);
   useEffect(() => setStyle(loadDashboardStyle()), []);
+  useEffect(() => {
+    document.documentElement.setAttribute("data-dashboard-style", style);
+  }, [style]);
   useEffect(() => setSimple(loadSimpleMode()), []);
   useEffect(() => {
     document.documentElement.dataset["simpleMode"] = simple ? "on" : "off";
