@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Settings, LayoutGrid, Check, Maximize, Minimize, Bell, BellOff } from "lucide-react";
+import { Settings, LayoutGrid, Check, Maximize, Minimize, Bell, BellOff, Power } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { loadDashboardStyle, loadSimpleMode, saveDashboardStyle, saveSimpleMode, SIMPLE_WIDGETS, type DashboardStyle } from "@/lib/dashboard-appearance";
 import { loadEnergyPrice, saveEnergyPrice } from "@/lib/energy-costs";
@@ -38,7 +38,7 @@ import { ConnectionStatusIndicator } from "@/components/dashboard/ConnectionStat
 import { HouseStatus } from "@/components/dashboard/HouseStatus";
 import { EnergyCockpit } from "@/components/dashboard/EnergyCockpit";
 import { SmartCoach } from "@/components/dashboard/SmartCoach";
-import { HeatingContext, RoomStrip, WeatherContext } from "@/components/dashboard/HomeContext";
+import { HeatingContext, WeatherContext } from "@/components/dashboard/HomeContext";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -159,7 +159,6 @@ function Dashboard() {
     prevStates.current = status === "connected" ? states : null;
     if (notify && status === "connected") newAlerts(previous, states).forEach((a) => void showAlert(a));
   }, [states, status, notify]);
-  const [room, setRoom] = useState<string | null>(null);
   const now = useClock();
 
   const g = useMemo(() => {
@@ -214,10 +213,14 @@ function Dashboard() {
     const ids = [...g.lights, ...g.alwaysOn, ...g.climate, ...g.security, ...g.smoke, ...g.covers].map((e) => areas[e.entity_id]).filter((a): a is string => !!a);
     return [...new Set(ids)].sort((a, b) => a.localeCompare(b, "de"));
   }, [g, areas]);
-  const shown = useMemo(() => {
-    const f = (l: HassEntity[]) => (room ? l.filter((e) => areas[e.entity_id] === room) : l);
-    return { lights: f(g.lights), alwaysOn: f(g.alwaysOn), climate: f(g.climate), security: f(g.security), smoke: f(g.smoke), covers: f(g.covers) };
-  }, [g, room, areas]);
+  const shown = useMemo(() => ({
+    lights: g.lights,
+    alwaysOn: g.alwaysOn,
+    climate: g.climate,
+    security: g.security,
+    smoke: g.smoke,
+    covers: g.covers,
+  }), [g]);
 
   const hour = now?.getHours() ?? 12;
   const greeting = hour < 11 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend";
@@ -333,7 +336,7 @@ function Dashboard() {
 
   return (
     <main className={cn("mx-auto flex min-h-screen max-w-[1600px] flex-col gap-6 p-6 lg:p-8", kiosk && "cursor-none select-none")}>
-      <header className="flex flex-wrap items-end justify-between gap-6">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="eyebrow">
             {now?.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) ?? "\u00a0"}
@@ -349,12 +352,6 @@ function Dashboard() {
           <CameraMotionIndicator states={states} selected={config?.cameraMotionEntity} connection={status} />
         </div>
         <div className="flex flex-wrap items-center justify-end gap-3 sm:gap-6">
-          <div className="flex flex-col items-end">
-            <span className="font-display text-6xl font-light leading-none tabular-nums lg:text-7xl">
-              {now?.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) ?? "--:--"}
-            </span>
-            <span className="mt-1 text-[11px] text-muted-foreground tabular-nums">Stand {DASHBOARD_LAST_UPDATED}</span>
-          </div>
           <div className="tile flex items-center gap-1 rounded-full p-1">
           {kiosk && <ConnectionStatusIndicator status={status} />}
           {!kiosk && !simple && <>
@@ -382,7 +379,7 @@ function Dashboard() {
           </div>
         </div>
       </header>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-start">
         <Button
           type="button"
           onClick={turnEverythingOff}
@@ -391,7 +388,7 @@ function Dashboard() {
           <Power className="size-6" />
           Alles aus
         </Button>
-        <span className="text-sm text-muted-foreground sm:max-w-xs">Beim Verlassen des Hauses: mit einem Tipp Licht und Schalter ausschalten.</span>
+        <span className="text-sm text-muted-foreground sm:max-w-xs">Beim Verlassen des Hauses: Licht und Schalter mit einem Tipp ausschalten.</span>
       </div>
       {notifyMessage && (
         <p role="status" className="text-sm text-muted-foreground">
@@ -402,14 +399,13 @@ function Dashboard() {
       {!editing && (
         <section aria-label="Zuhause aktuell" className="flex flex-col gap-3">
           <WeatherContext weather={g.weather} />
-          <RoomStrip rooms={rooms} selected={room} onSelect={setRoom} />
           <HeatingContext
             climate={g.climate}
             security={g.security}
             weather={g.weather}
             persons={g.persons}
             areas={areas}
-            selectedRoom={room}
+            selectedRoom={null}
             call={actionCall}
           />
           <SmartCoach
