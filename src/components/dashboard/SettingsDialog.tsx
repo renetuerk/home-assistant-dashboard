@@ -88,7 +88,7 @@ export function SettingsDialog({
   ])];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92dvh] w-[calc(100%-1rem)] max-w-2xl gap-0 overflow-hidden p-0 sm:rounded-2xl [&>button]:right-3 [&>button]:top-3 [&>button]:grid [&>button]:size-11 [&>button]:place-items-center [&>button]:rounded-xl [&>button]:opacity-100 [&>button_svg]:size-5">
+      <DialogContent className="flex h-[92dvh] max-h-[92dvh] w-[calc(100%-1rem)] max-w-2xl flex-col gap-0 overflow-hidden p-0 sm:rounded-2xl [&>button]:right-3 [&>button]:top-3 [&>button]:grid [&>button]:size-11 [&>button]:place-items-center [&>button]:rounded-xl [&>button]:opacity-100 [&>button_svg]:size-5">
         <DialogHeader className="border-b border-border p-5 pr-16 text-left sm:p-6 sm:pr-16">
           <DialogTitle className="font-display text-3xl font-normal">Einstellungen</DialogTitle>
           <DialogDescription className="text-base leading-relaxed">
@@ -96,7 +96,7 @@ export function SettingsDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 sm:p-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
           <SettingsSection title="Bedienung und Aussehen">
             <label className="flex min-h-14 cursor-pointer items-start gap-4 rounded-xl bg-secondary p-4">
               <input type="checkbox" className="mt-1 size-6 shrink-0 accent-primary" checked={simple} onChange={(e) => onSimpleChange(e.target.checked)} />
