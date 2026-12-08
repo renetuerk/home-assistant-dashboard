@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Eye, EyeOff, GripVertical, Star } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Eye, EyeOff, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -9,32 +9,21 @@ import { CoverTile } from "./CoverTile";
 type Call = (domain: string, service: string, data: Record<string, any>) => void;
 
 export function WidgetFrame({
-  label, editing, hidden, dragging, canMoveLeft, canMoveRight, onShift, onMoveColumn, onToggleHidden, onDragStart, onDragEnd, onDropBefore, children,
+  label, editing, hidden, canMoveLeft, canMoveRight, onShift, onMoveColumn, onToggleHidden, children,
 }: {
   label: string;
   editing: boolean;
   hidden: boolean;
-  dragging: boolean;
   canMoveLeft: boolean;
   canMoveRight: boolean;
   onShift: (delta: -1 | 1) => void;
   onMoveColumn: (column: "main" | "side") => void;
   onToggleHidden: () => void;
-  onDragStart: () => void;
-  onDragEnd: () => void;
-  onDropBefore: () => void;
   children: ReactNode;
 }) {
   if (!editing) return hidden ? null : <>{children}</>;
   return (
-    <div
-      draggable
-      onDragStart={(ev) => { ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", label); onDragStart(); }}
-      onDragEnd={onDragEnd}
-      onDragOver={(ev) => ev.preventDefault()}
-      onDrop={(ev) => { ev.preventDefault(); onDropBefore(); }}
-      className={cn("rounded-xl border border-dashed border-primary/50 p-3", dragging && "opacity-40", hidden && "opacity-60")}
-    >
+    <div className={cn("rounded-xl border border-dashed border-primary/50 p-3", hidden && "opacity-60")}>
       <div className="mb-3 flex items-center gap-1">
         <GripVertical className="size-5 cursor-grab text-muted-foreground" aria-hidden />
         <span className="flex-1 truncate text-sm font-medium">{label}</span>
