@@ -396,6 +396,78 @@ function Dashboard() {
       )}
 
       {!editing && (
+        <section aria-label="Sammelstatus" className="grid gap-3 md:grid-cols-3">
+          <details className="tile group">
+            <summary className="flex min-h-20 cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
+              <span className={cn("grid size-10 shrink-0 place-items-center rounded-full bg-secondary", openSec === 0 && smokeAlarm === 0 ? "text-success" : "text-destructive")}>
+                <span className="text-lg">⌂</span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">Zuhause</span>
+                <span className="block text-sm text-muted-foreground">
+                  {openSec === 0 ? "Alles geschlossen" : openSec + " offen"} · {lightsOn} {lightsOn === 1 ? "Licht" : "Lichter"} an
+                </span>
+              </span>
+              <span className="text-sm text-muted-foreground group-open:hidden">Details</span>
+              <span className="hidden text-sm text-muted-foreground group-open:inline">Schließen</span>
+            </summary>
+            <div className="border-t border-border/50 p-4 text-sm">
+              <div className="flex justify-between gap-4 py-1"><span>Fenster, Türen, Tore</span><span className={openSec === 0 ? "text-success" : "text-destructive"}>{openSec === 0 ? "Alles geschlossen" : openSec + " offen"}</span></div>
+              <div className="flex justify-between gap-4 py-1"><span>Lichter</span><span>{lightsOn} an</span></div>
+              <div className="flex justify-between gap-4 py-1"><span>Rauchmelder</span><span className={smokeAlarm === 0 ? "text-success" : "text-destructive"}>{smokeAlarm === 0 ? "Bereit" : smokeAlarm + " Alarm"}</span></div>
+            </div>
+          </details>
+          <details className="tile group">
+            <summary className="flex min-h-20 cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-primary">
+                <span className="text-lg">⚡</span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">Energie</span>
+                <span className="block text-sm text-muted-foreground">
+                  {g.pv ? "PV " + g.pv.state + " W" : "Keine PV-Daten"}{g.power ? " · Haus " + g.power.state + " W" : ""}
+                </span>
+              </span>
+              <span className="text-sm text-muted-foreground group-open:hidden">Details</span>
+              <span className="hidden text-sm text-muted-foreground group-open:inline">Schließen</span>
+            </summary>
+            <div className="border-t border-border/50 p-4 text-sm">
+              <div className="flex justify-between gap-4 py-1"><span>Vom eigenen Dach</span><span>{g.pv ? g.pv.state + " " + (g.pv.attributes.unit_of_measurement ?? "W") : "—"}</span></div>
+              <div className="flex justify-between gap-4 py-1"><span>Hausverbrauch</span><span>{g.power ? g.power.state + " " + (g.power.attributes.unit_of_measurement ?? "W") : "—"}</span></div>
+              <div className="flex justify-between gap-4 py-1"><span>Heute</span><span>{g.today ? g.today.state + " " + (g.today.attributes.unit_of_measurement ?? "kWh") : "—"}</span></div>
+            </div>
+          </details>
+          <details className="tile group">
+            <summary className="flex min-h-20 cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-cool">
+                <span className="text-lg">°</span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">Klima</span>
+                <span className="block text-sm text-muted-foreground">
+                  {g.climate.length === 0 ? "Keine Heizungsdaten" : (() => {
+                    const heating = g.climate.filter((e) => e.attributes.hvac_action === "heating").length;
+                    const first = g.climate[0]?.attributes.current_temperature;
+                    return (first != null ? String(first) + " °C" : "Heizung") + (heating ? " · " + heating + " aktiv" : " · Heizung ruhig");
+                  })()}
+                </span>
+              </span>
+              <span className="text-sm text-muted-foreground group-open:hidden">Details</span>
+              <span className="hidden text-sm text-muted-foreground group-open:inline">Schließen</span>
+            </summary>
+            <div className="border-t border-border/50 p-4 text-sm">
+              {g.climate.length === 0 ? <span className="text-muted-foreground">Keine Heizungsdaten vorhanden.</span> : g.climate.map((e) => (
+                <div key={e.entity_id} className="flex justify-between gap-4 py-1">
+                  <span className="truncate">{e.attributes.friendly_name ?? e.entity_id}</span>
+                  <span>{e.attributes.current_temperature != null ? String(e.attributes.current_temperature) + " °C" : e.state}</span>
+                </div>
+              ))}
+            </div>
+          </details>
+        </section>
+      )}
+
+      {!editing && (
         <section aria-label="Zuhause aktuell" className="flex flex-col gap-3">
           <WeatherContext weather={g.weather} />
           <HeatingContext
