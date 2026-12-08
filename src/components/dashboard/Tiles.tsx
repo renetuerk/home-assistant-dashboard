@@ -310,13 +310,21 @@ export function SecurityRow({ e, call }: { e: HassEntity; call: Call }) {
     Icon = locked ? Lock : LockOpen;
     label = locked ? "Verriegelt" : "Offen";
     alert = !locked;
-    action = () => call("lock", locked ? "unlock" : "lock", { entity_id: e.entity_id });
+    action = () => {
+      const verb = locked ? "wirklich öffnen?" : "wirklich verriegeln?";
+      if (window.confirm(name(e) + " " + verb)) call("lock", locked ? "unlock" : "lock", { entity_id: e.entity_id });
+    };
   } else if (domain === "alarm_control_panel") {
     const armed = e.state.startsWith("armed");
     Icon = armed ? ShieldCheck : ShieldAlert;
     label = armed ? "Scharf" : e.state === "triggered" ? "Ausgelöst!" : "Unscharf";
     alert = e.state === "triggered";
-    action = () => call("alarm_control_panel", armed ? "alarm_disarm" : "alarm_arm_away", { entity_id: e.entity_id });
+    action = () => {
+      const verb = armed ? "Alarm wirklich abschalten?" : "Alarm wirklich scharf schalten?";
+      if (window.confirm(name(e) + ": " + verb)) {
+        call("alarm_control_panel", armed ? "alarm_disarm" : "alarm_arm_away", { entity_id: e.entity_id });
+      }
+    };
   } else {
     const on = e.state === "on";
     const dc = e.attributes.device_class;
