@@ -30,7 +30,7 @@ import { cn } from "@/lib/utils";
 import { loadLayout, moveWidget, saveLayout, shiftWidget, toggleFavorite, toggleHidden, WIDGETS, type DashboardLayout, type WidgetId } from "@/lib/dashboard-layout";
 import { loadNotificationsEnabled, newAlerts, notificationsSupported, requestNotifications, saveNotificationsEnabled, showAlert } from "@/lib/ha-alerts";
 import { loadKiosk, registerServiceWorker, saveKiosk, setFullscreen } from "@/lib/pwa";
-import { DropEnd, FavoritePicker, FavoriteTiles, WidgetFrame } from "@/components/dashboard/LayoutEditor";
+import { FavoritePicker, FavoriteTiles, WidgetFrame } from "@/components/dashboard/LayoutEditor";
 import { dashboardDevices } from "@/lib/ha-devices";
 import { loadAlwaysOnEntityIds, saveAlwaysOnEntityIds } from "@/lib/ha-device-preferences";
 import { CameraMotionIndicator } from "@/components/dashboard/CameraMotionIndicator";
@@ -88,7 +88,6 @@ function Dashboard() {
   useEffect(() => setConfig(loadConfig()), []);
   const [layout, setLayout] = useState<DashboardLayout>(() => loadLayout());
   const [editing, setEditing] = useState(false);
-  const [dragId, setDragId] = useState<WidgetId | null>(null);
   const [kiosk, setKiosk] = useState(false);
   const [notify, setNotify] = useState(false);
   const [notifyMessage, setNotifyMessage] = useState("");
@@ -231,16 +230,37 @@ function Dashboard() {
 
   const statusLabel = { demo: "Demo-Modus", connecting: "Verbinde …", connected: "Verbunden", error: error ?? "Fehler" }[status];
 
+  const actionCall = (domain: string, service: string, data: Record<string, any>) => {
+    callService(domain, service, data);
+    const id = typeof data.entity_id === "string" ? data.entity_id : undefined;
+    const entity = id ? states[id] : undefined;
+    const label = entity?.attributes.friendly_name ?? id ?? "Aktion";
+    const current = entity?.state;
+    let message = "Aktion ausgeführt.";
+    if (service === "toggle") message = label + " ist jetzt " + (current === "on" ? "aus." : "an.");
+    else if (service === "turn_off") message = label + " ist jetzt aus.";
+    else if (service === "turn_on") message = label + " ist jetzt an.";
+    else if (service === "set_temperature") message = label + " ist jetzt auf " + String(data.temperature) + " °C eingestellt.";
+    else if (service === "open_cover") message = label + " wurde geöffnet.";
+    else if (service === "close_cover") message = label + " wurde geschlossen.";
+    else if (service === "stop_cover") message = label + " wurde gestoppt.";
+    else if (service === "alarm_disarm") message = "Der Alarm ist jetzt abgeschaltet.";
+    else if (service === "alarm_arm_away") message = "Der Alarm ist jetzt scharf.";
+    else if (service === "lock") message = label + " ist jetzt verriegelt.";
+    else if (service === "unlock") message = label + " ist jetzt offen.";
+    setNotifyMessage(message);
+  };
+
   const favoriteEntities = layout.favorites.map((id) => states[id]).filter((e): e is HassEntity => !!e);
   const favoriteCandidates = [...g.lights, ...g.alwaysOn, ...g.covers, ...g.climate];
   const widgets: Record<WidgetId, React.ReactNode> = {
     favorites: (
       <>
         {editing && <FavoritePicker candidates={favoriteCandidates} favorites={layout.favorites} onToggle={(id) => updateLayout((l) => toggleFavorite(l, id))} />}
-        <FavoriteTiles entities={favoriteEntities} call={callService} alwaysOnIds={alwaysOnIds} />
+        <FavoriteTiles entities={favoriteEntities} call={actionCall} alwaysOnIds={alwaysOnIds} />
       </>
     ),
-    devices: <ActivityOverview groups={shown} call={callService} />,
+    devices: <ActivityOverview groups={shown} call={actionCall} />,
     summary: <ActivitySummary states={states} load={fetchStateChanges} connection={status} generate={generateAiText} />,
     consumers: <ConsumerRanking ids={config ? config.consumerEntityIds ?? [] : ["sensor.waermepumpe_energie", "sensor.trockner_energie", "sensor.kuehlschrank_energie"]} states={states} price={price} load={fetchConsumerUsage} onSettings={() => setOpen(true)} />,
     "consumption-anomalies": <ConsumptionAnomalies ids={config ? config.consumerEntityIds ?? [] : ["sensor.waermepumpe_energie", "sensor.trockner_energie", "sensor.kuehlschrank_energie"]} states={states} load={fetchConsumerUsage} />,
@@ -279,7 +299,7 @@ function Dashboard() {
                 </summary>
                 <div className="mt-4 flex flex-col gap-4">
                   <EnergyFlowTile power={g.power} pv={g.pv} />
-                  <EnergySurplusTile states={states} call={callService} />
+                  <EnergySurplusTile states={states} call={actionCall} />
                   <EnergyTile power={g.power} pv={g.pv} today={g.today} battery={g.battery} />
                   <EnergyCostTile today={g.today} month={g.month} price={price} />
                   <PvChart pvId={g.pv?.entity_id} powerId={g.power?.entity_id} load={fetchHistory} />
@@ -288,6 +308,24 @@ function Dashboard() {
               </details>
             </Section>
           ),
+  };
+
+  const turnEverythingOff = () => {
+    const active = g.lights.filter((e) => e.state === "on");
+    if (active.length === 0) {
+      setNotifyMessage("Alles ist bereits ausgeschaltet.");
+      return;
+    }
+    if (!window.confirm("Wirklich alles ausschalten?")) return;
+    const byDomain = new Map<string, string[]>();
+    active.forEach((e) => {
+      const domain = e.entity_id.split(".")[0] ?? "switch";
+      const ids = byDomain.get(domain) ?? [];
+      ids.push(e.entity_id);
+      byDomain.set(domain, ids);
+    });
+    byDomain.forEach((entityIds, domain) => callService(domain, "turn_off", { entity_id: entityIds }));
+    setNotifyMessage("Alles aus – die Lichter und Schalter sind jetzt aus.");
   };
 
   return (
@@ -341,6 +379,17 @@ function Dashboard() {
           </div>
         </div>
       </header>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+        <Button
+          type="button"
+          onClick={turnEverythingOff}
+          className="h-14 min-w-48 justify-center gap-3 rounded-xl px-6 text-lg font-semibold bg-success text-success-foreground hover:bg-success/90"
+        >
+          <Power className="size-6" />
+          Alles aus
+        </Button>
+        <span className="text-sm text-muted-foreground sm:max-w-xs">Beim Verlassen des Hauses: mit einem Tipp Licht und Schalter ausschalten.</span>
+      </div>
       {notifyMessage && (
         <p role="status" className="text-sm text-muted-foreground">
           {notifyMessage}
@@ -358,7 +407,7 @@ function Dashboard() {
             persons={g.persons}
             areas={areas}
             selectedRoom={room}
-            call={callService}
+            call={actionCall}
           />
           <SmartCoach
             connection={status}
@@ -374,7 +423,7 @@ function Dashboard() {
             peopleHome={g.persons.filter((e) => e.state === "home").length}
             hour={hour}
             lights={g.lights}
-            call={callService}
+            call={actionCall}
           />
         </section>
       )}
@@ -388,23 +437,15 @@ function Dashboard() {
                 label={WIDGETS.find((w) => w.id === id)?.label ?? id}
                 editing={editing}
                 hidden={layout.hidden.includes(id)}
-                dragging={dragId === id}
                 canMoveLeft={column === "side"}
                 canMoveRight={column === "main"}
                 onShift={(delta) => updateLayout((l) => shiftWidget(l, id, delta))}
                 onMoveColumn={(target) => updateLayout((l) => moveWidget(l, id, target, l[target].length))}
                 onToggleHidden={() => updateLayout((l) => toggleHidden(l, id))}
-                onDragStart={() => setDragId(id)}
-                onDragEnd={() => setDragId(null)}
-                onDropBefore={() => {
-                  if (dragId && dragId !== id) updateLayout((l) => moveWidget(l, dragId, column, l[column].filter((w) => w !== dragId).indexOf(id)));
-                  setDragId(null);
-                }}
               >
                 {widgets[id]}
               </WidgetFrame>
             ))}
-            {editing && dragId && <DropEnd onDrop={() => { updateLayout((l) => moveWidget(l, dragId, column, l[column].length)); setDragId(null); }} />}
           </div>
         ))}
       </div>
