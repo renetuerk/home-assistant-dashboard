@@ -33,7 +33,9 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install --legacy-peer-deps --ignore-scripts
+        run: |
+          rm -rf node_modules
+          npm install --ignore-scripts
 
       - name: Generate CycloneDX 1.7 SBOM
         run: |
