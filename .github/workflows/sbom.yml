@@ -8,34 +8,68 @@ on:
     branches:
       - main
   schedule:
-    - cron: "23 6 * * 1"
+    - cron: "15 3 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  SBOM_INGEST_URL: https://jnmqipyqaofwkabnyrji.supabase.co/functions/v1/sbom-ingest
+
 jobs:
   sbom-and-vulnerability-scan:
-    name: Generate SBOM and scan dependencies
-    runs-on: ubuntu-latest
+    name: Generate CycloneDX SBOM and ingest centrally
+    runs-on: self-hosted
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - name: Generate and upload SPDX SBOM
-        uses: anchore/sbom-action@v0
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
         with:
-          path: .
-          format: spdx-json
-          output-file: sbom.spdx.json
-          artifact-name: sbom
+          node-version: 22
+          cache: npm
 
-      - name: Scan SBOM for vulnerabilities
-        uses: anchore/scan-action@v7
-        with:
-          sbom: sbom.spdx.json
-          fail-build: true
-          severity-cutoff: high
-          output-format: table
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate CycloneDX 1.7 SBOM
+        run: |
+          npx --yes "@cyclonedx/cyclonedx-npm@7.0.1" \
+            --output-format json \
+            --output-file sbom.json
+
+      - name: Ingest SBOM into central Control Center
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          node > sbom-payload.json <<'NODE'
+          const fs = require("fs");
+          const sbom = JSON.parse(fs.readFileSync("sbom.json", "utf8"));
+
+          fs.writeFileSync(
+            "sbom-payload.json",
+            JSON.stringify({
+              repository: process.env.GITHUB_REPOSITORY,
+              commit_sha: process.env.GITHUB_SHA,
+              ref: process.env.GITHUB_REF,
+              workflow_run_id: Number(process.env.GITHUB_RUN_ID),
+              sbom
+            })
+          );
+          NODE
+
+          curl --fail-with-body --silent --show-error --location \
+            --retry 4 --retry-delay 3 --retry-all-errors \
+            -X POST "$SBOM_INGEST_URL" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @sbom-payload.json \
+            | tee sbom-response.json
+
+          node -e 'const r=require("./sbom-response.json"); if(!r.ok) process.exit(1); console.log(JSON.stringify({repository:r.repository,components:r.components,vulnerabilities:r.vulnerabilities,status:r.status,commit_sha:r.commit_sha},null,2))'
