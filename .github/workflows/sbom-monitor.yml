@@ -1,0 +1,72 @@
+name: SBOM Monitor
+
+on:
+  schedule:
+    - cron: "15 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: home-assistant-dashboard-sbom
+  cancel-in-progress: false
+
+env:
+  SBOM_INGEST_URL: https://jnmqipyqaofwkabnyrji.supabase.co/functions/v1/sbom-ingest
+  CYCLONEDX_NPM_VERSION: 7.0.1
+
+jobs:
+  sbom:
+    name: Generate and ingest SBOM
+    runs-on: self-hosted
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate CycloneDX SBOM
+        run: |
+          set -euo pipefail
+          npx --yes "@cyclonedx/cyclonedx-npm@${CYCLONEDX_NPM_VERSION}"             --output-format JSON             --output-file sbom.json             --sv 1.7             --output-reproducible
+
+      - name: Ingest SBOM
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node > sbom-payload.json <<'NODE'
+          const fs = require("fs");
+          const sbom = JSON.parse(fs.readFileSync("sbom.json", "utf8"));
+          fs.writeFileSync("sbom-payload.json", JSON.stringify({
+            repository: process.env.GITHUB_REPOSITORY,
+            commit_sha: process.env.GITHUB_SHA,
+            ref: process.env.GITHUB_REF,
+            workflow_run_id: Number(process.env.GITHUB_RUN_ID),
+            sbom
+          }));
+          NODE
+
+          curl --fail-with-body --silent --show-error --location             --retry 4 --retry-delay 3 --retry-all-errors             -X POST "$SBOM_INGEST_URL"             -H "Authorization: Bearer $GITHUB_TOKEN"             -H "Content-Type: application/json"             --data-binary @sbom-payload.json             | tee sbom-response.json
+
+          node -e 'const r=require("./sbom-response.json"); if(!r.ok) process.exit(1); console.log(JSON.stringify({repository:r.repository,components:r.components,vulnerabilities:r.vulnerabilities,status:r.status,commit_sha:r.commit_sha},null,2))'
+
+      - name: Summary
+        run: |
+          echo "## SBOM Monitor" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Repository: $GITHUB_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "- SBOM: CycloneDX 1.7" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Runner: self-hosted" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Ingestion: Supabase Edge Function" >> "$GITHUB_STEP_SUMMARY"
