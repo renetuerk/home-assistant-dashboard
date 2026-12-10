@@ -31,10 +31,20 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false
+
+      - name: Upgrade npm
+        run: npm install --global npm@11.21.1
+
+      - name: Show Node and npm versions
+        run: |
+          node --version
+          npm --version
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          rm -rf node_modules
+          npm install --ignore-scripts --include=optional
 
       - name: Generate CycloneDX 1.7 SBOM
         run: |
