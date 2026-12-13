@@ -40,7 +40,7 @@ jobs:
       - name: Generate CycloneDX SBOM
         run: |
           set -euo pipefail
-          npm sbom --sbom-format=cyclonedx --sbom-type=application > sbom.json
+          npx --yes @cyclonedx/cdxgen@12.9.3 -t js --spec-version 1.6 -o sbom.json .
           test -s sbom.json
           node -e 'const b=require("./sbom.json"); if(b.bomFormat!=="CycloneDX" || !Array.isArray(b.components)) process.exit(1); console.log("SBOM components:", b.components.length)'
 
