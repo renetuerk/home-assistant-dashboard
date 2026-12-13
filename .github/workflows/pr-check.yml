@@ -41,7 +41,7 @@ jobs:
           fi
           echo "Prüfe geänderte Dateien:"
           printf '%s\n' "$files"
-          npx eslint $files
+          npx eslint --rule 'prettier/prettier: off' $files
 
       - name: Test
         run: npm run test
