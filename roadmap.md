@@ -19,3 +19,54 @@
 - [x] KI-Anleitung und Architekturhinweise vervollständigt; alle 61 Tests erfolgreich, schmale Anzeige ohne Überlauf, keine Browserfehler.
 - [x] Dauerbetrieb pro Schalter/Steckdose auswählbar machen; Smart Coach, Energie-Coach, Zählung und Schaltkacheln entsprechend ausnehmen (Auswahl, Sperre und Speicherung im Demo-Browser geprüft; echtes lokales HA hier nicht erreichbar).
 - [ ] KI auf dem lokalen Mac aktivieren und mit echten HA-Daten prüfen: blockiert durch fehlende sichere Übertragung des verwalteten KI-Schlüssels an die lokale Deployment-Umgebung; lokales HA hier nicht erreichbar.
+
+## Backlog – wesentliche Weiterentwicklungen
+
+### 1. Intelligenter Haus-Cockpit
+- [ ] **Priorisierter Hausstatus:** Wetter, Anwesenheit, Heizung, Fenster/Türen, Alarm, Energie und relevante Geräte zu einem kompakten Gesamtstatus verdichten.
+- [ ] **Kontextabhängige Startseite:** Je nach Situation nur die 3–5 wichtigsten Informationen prominent zeigen.
+- [ ] **Sammelstatus mit Details:** Sammelstatus anklickbar machen und bis zu konkreten Abweichungen durch Drill-down führen.
+- [ ] **Situationsbasierte Hinweise:** Nur relevante Hinweise anzeigen, z. B. Fenster offen bei aktiver Heizung oder PV-Überschuss.
+
+### 2. Heizung & Raumklima
+- [ ] **Intelligenter Heizungsmonitor:** Außen-/Raum-/Zieltemperatur, Betriebszustand und Fensterstatus zusammenführen.
+- [ ] **Raumklima-Übersicht:** Temperatur, Luftfeuchte und ggf. Luftqualität je Raum mit klarer Komfortbewertung.
+- [ ] **Heizungsoptimierung:** Historische Temperaturen und Heizbetrieb auswerten und verständliche Optimierungsvorschläge geben.
+- [ ] **Abwesenheits-/Nachtkontext:** Heizungsdarstellung und Empfehlungen abhängig von Anwesenheit und Tageszeit priorisieren.
+
+### 3. Energie & PV
+- [ ] **Energiefluss in Echtzeit:** PV-Erzeugung, Hausverbrauch, Netzbezug/-einspeisung und ggf. Batterie einfach darstellen.
+- [ ] **PV-Überschuss-Coach:** Geeignete Verbraucher bei Überschuss vorschlagen und manuell starten können.
+- [ ] **Energie-Tagesbilanz:** Erzeugung, Verbrauch, Bezug, Einspeisung und Kosten/Ertrag verständlich zusammenfassen.
+- [ ] **Verbrauchsauffälligkeiten:** Ungewöhnliche Verbräuche automatisch erkennen und auf betroffene Geräte eingrenzen.
+
+### 4. Sicherheit & Zuhause
+- [ ] **Zentraler Sicherheitsstatus:** Fenster/Türen, Bewegung, Kameras, Alarm und Anwesenheit in einem verständlichen Status bündeln.
+- [ ] **Sicherheitsereignisse:** Relevante Ereignisse zeitlich nachvollziehbar darstellen, ohne das Dashboard zu überladen.
+- [ ] **Sichere Aktionen:** Garage, Alarm oder Alles-aus mit klarer Bestätigung und verständlichem Ergebnis.
+- [ ] **Abwesenheitsmodus:** Zentralen Status für Zuhause / Abwesend / Nacht aufbauen.
+
+### 5. KI / Home Assistant Copilot
+- [ ] **Lokale KI-Anbindung:** KI sicher mit dem lokalen Home Assistant verbinden und echte Sensordaten verarbeiten.
+- [ ] **Haus-Assistent:** Fragen wie „Was ist gerade los?“, „Warum heizt das Wohnzimmer?“ oder „Wo verbrauchen wir gerade viel Strom?“ beantworten.
+- [ ] **Erklärungen statt Rohdaten:** Zustände verständlich erklären und relevante Zusammenhänge nennen.
+- [ ] **Aktionen nur nach Freigabe:** KI darf Aktionen vorbereiten, kritische Schaltungen aber nur nach explizitem Benutzerklick ausführen.
+- [ ] **Proaktive Hinweise:** Wichtige Situationen selbst hervorheben, ohne Benachrichtigungsflut.
+
+### 6. Verlauf & Automatisierung
+- [ ] **Haus-Timeline:** Relevante Zustandsänderungen, Aktionen und Ereignisse chronologisch zusammenführen.
+- [ ] **Historische Trends:** Heizung, Energie, Sicherheit und Klima über Tag/Woche/Monat vergleichen.
+- [ ] **Automations-Assistent:** Bestehende Automationen verständlich erklären und Verbesserungspotenziale aufzeigen.
+- [ ] **Regelvorschläge:** Wiederkehrende Muster erkennen und optionale Automationsvorschläge ableiten.
+
+### 7. Bedienung & Alltag
+- [ ] **Einheitliches Aktionsmodell:** Status, Detailansicht und Aktion über alle Gerätearten konsistent gestalten.
+- [ ] **Favoriten / Schnellzugriffe:** Häufig benötigte Aktionen unabhängig vom Raum schnell erreichbar machen.
+- [ ] **Adaptive Darstellung:** Dashboard abhängig von Tageszeit, Situation und verfügbarem Platz ruhig und übersichtlich halten.
+- [ ] **Offline-/Verbindungsstatus:** Bei fehlender Home-Assistant-Verbindung klar zwischen letztem bekannten Zustand und Live-Daten unterscheiden.
+
+### 8. Technik & Betrieb
+- [ ] **Robuste HA-Verbindung:** Reconnect, Timeouts und Fehlerzustände sauber behandeln.
+- [ ] **Konfigurationszentrum:** Entitäten, Räume, Sensoren und Aktoren zentral verwalten, ohne Codeänderungen.
+- [ ] **Testabdeckung für echte HA-Szenarien:** Kritische Datenflüsse mit reproduzierbaren Mock-/Simulationsdaten absichern.
+- [ ] **SBOM/CVE-Integration stabil halten:** Dashboard als überwachte Anwendung im bestehenden Security-/SBOM-Prozess berücksichtigen.
