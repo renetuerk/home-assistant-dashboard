@@ -17,6 +17,7 @@ type Props = {
   hour: number;
   lights?: HassEntity[];
   call?: (domain: string, service: string, data: Record<string, any>) => void;
+  embedded?: boolean;
 };
 
 function powerValue(entity?: HassEntity) {
@@ -60,6 +61,7 @@ export function SmartCoach({
   hour,
   lights = [],
   call,
+  embedded = false,
 }: Props) {
   const pvW = Math.max(0, powerValue(pv));
   const useW = Math.max(0, powerValue(power));
@@ -252,7 +254,7 @@ export function SmartCoach({
   };
 
   return (
-    <section aria-label="Smart Coach" className="tile p-4">
+    <section aria-label="Smart Coach" className={cn(embedded ? "p-0" : "tile p-4")}>
       <div className="flex items-start gap-3">
         <div className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-secondary", tone)}>
           <Icon className="size-5" />
