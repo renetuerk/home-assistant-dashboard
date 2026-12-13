@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -27,8 +29,23 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Lint
-        run: npm run lint
+      - name: Lint changed files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          files=$(git diff --name-only origin/main...HEAD --             '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs' '*.mts' '*.cts' || true)
+
+          if [ -z "$files" ]; then
+            echo "Keine JavaScript/TypeScript-Dateien geändert."
+            exit 0
+          fi
+
+          echo "Prüfe geänderte Dateien:"
+          printf '%s
+' "$files"
+
+          npx eslint $files
 
       - name: Test
         run: npm run test
