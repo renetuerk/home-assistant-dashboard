@@ -56,7 +56,7 @@ describe("Dauerbetrieb", () => {
     const call = vi.fn();
     render(<LightTile e={e("switch.kameras_enabled")} call={call} alwaysOn />);
 
-    const button = screen.getByTitle("Dauerbetrieb – Schalten im Dashboard gesperrt");
+    const button = screen.getByTitle("Bleibt immer an – Schalten im Dashboard gesperrt");
     expect(button).toBeDisabled();
     fireEvent.click(button);
     expect(call).not.toHaveBeenCalled();
