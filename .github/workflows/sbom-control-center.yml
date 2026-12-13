@@ -47,12 +47,13 @@ jobs:
 
       - name: Ingest SBOM
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          SBOM_RESCAN_SECRET: ${{ secrets.SBOM_RESCAN_SECRET }}
         run: |
           set -euo pipefail
+          test -n "$SBOM_RESCAN_SECRET"
           response="$(curl --fail-with-body --silent --show-error \
             -X POST "$SBOM_INGEST_URL" \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "x-cron-secret: $SBOM_RESCAN_SECRET" \
             -H "Content-Type: application/json" \
             --data-binary @<(node -e '
               const fs=require("fs");
