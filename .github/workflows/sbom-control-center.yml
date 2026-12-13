@@ -51,22 +51,26 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$SBOM_RESCAN_SECRET"
+
+          node > payload.json <<'NODE'
+          const fs = require("fs");
+          const sbom = JSON.parse(fs.readFileSync("sbom.json", "utf8"));
+          process.stdout.write(JSON.stringify({
+            source: "github",
+            repository: process.env.GITHUB_REPOSITORY,
+            commit_sha: process.env.GITHUB_SHA,
+            ref: process.env.GITHUB_REF_NAME,
+            workflow_run_id: Number(process.env.GITHUB_RUN_ID),
+            sbom
+          }));
+          NODE
+
           response="$(curl --fail-with-body --silent --show-error \
             -X POST "$SBOM_INGEST_URL" \
             -H "x-cron-secret: $SBOM_RESCAN_SECRET" \
             -H "Content-Type: application/json" \
-            --data-binary @<(node -e '
-              const fs=require("fs");
-              const sbom=JSON.parse(fs.readFileSync("sbom.json","utf8"));
-              process.stdout.write(JSON.stringify({
-                source:"github",
-                repository:process.env.GITHUB_REPOSITORY,
-                commit_sha:process.env.GITHUB_SHA,
-                ref:process.env.GITHUB_REF_NAME,
-                workflow_run_id:Number(process.env.GITHUB_RUN_ID),
-                sbom
-              }));
-            '))")"
+            --data-binary @payload.json)"
+
           echo "$response" | node -e '
             let s="";
             process.stdin.on("data",d=>s+=d);
@@ -79,7 +83,7 @@ jobs:
 
       - name: Remove generated SBOM
         if: always()
-        run: rm -f sbom.json
+        run: rm -f sbom.json payload.json
 
   rescan:
     name: Vulnerability rescan
