@@ -62,7 +62,7 @@ export function ActivitySummary({ states, load, connection, generate }: {
     finally { setBusy(false); }
   };
 
-  return <section aria-label="KI-Zusammenfassung" className="tile flex flex-col gap-4 p-5">
+  return <section aria-label="KI-Zusammenfassung" className={cn(embedded ? "flex flex-col gap-4" : "tile flex flex-col gap-4 p-5")}>
     <div className="flex flex-wrap items-center gap-3">
       <Sparkles className="size-5 text-primary" />
       <h2 className="font-display text-2xl">Was war los?</h2>
