@@ -1,0 +1,98 @@
+name: SBOM Control Center
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "35 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: home-assistant-sbom
+  cancel-in-progress: false
+
+env:
+  SBOM_INGEST_URL: https://jnmqipyqaofwkabnyrji.supabase.co/functions/v1/sbom-ingest
+  SBOM_RESCAN_URL: https://jnmqipyqaofwkabnyrji.supabase.co/functions/v1/sbom-rescan
+
+jobs:
+  sbom:
+    name: Generate and ingest SBOM
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate CycloneDX SBOM
+        run: |
+          set -euo pipefail
+          npm sbom --sbom-format=cyclonedx --sbom-type=application > sbom.json
+          test -s sbom.json
+          node -e 'const b=require("./sbom.json"); if(b.bomFormat!=="CycloneDX" || !Array.isArray(b.components)) process.exit(1); console.log("SBOM components:", b.components.length)'
+
+      - name: Ingest SBOM
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          response="$(curl --fail-with-body --silent --show-error \
+            -X POST "$SBOM_INGEST_URL" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @<(node -e '
+              const fs=require("fs");
+              const sbom=JSON.parse(fs.readFileSync("sbom.json","utf8"));
+              process.stdout.write(JSON.stringify({
+                source:"github",
+                repository:process.env.GITHUB_REPOSITORY,
+                commit_sha:process.env.GITHUB_SHA,
+                ref:process.env.GITHUB_REF_NAME,
+                workflow_run_id:Number(process.env.GITHUB_RUN_ID),
+                sbom
+              }));
+            '))")"
+          echo "$response" | node -e '
+            let s="";
+            process.stdin.on("data",d=>s+=d);
+            process.stdin.on("end",()=>{
+              const r=JSON.parse(s);
+              if(!r.ok) process.exit(1);
+              console.log(JSON.stringify(r,null,2));
+            });
+          '
+
+      - name: Remove generated SBOM
+        if: always()
+        run: rm -f sbom.json
+
+  rescan:
+    name: Vulnerability rescan
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: sbom
+    runs-on: self-hosted
+    steps:
+      - name: Run SBOM rescan
+        env:
+          SBOM_RESCAN_SECRET: ${{ secrets.SBOM_RESCAN_SECRET }}
+        run: |
+          set -euo pipefail
+          test -n "$SBOM_RESCAN_SECRET"
+          curl --fail-with-body --silent --show-error \
+            -X POST "$SBOM_RESCAN_URL" \
+            -H "x-cron-secret: $SBOM_RESCAN_SECRET" \
+            -H "Content-Type: application/json" \
+            --data '{"scan_type":"scheduled"}'
