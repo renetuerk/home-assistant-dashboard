@@ -11,14 +11,16 @@ import { buildActivityLog, loadAiSensors, saveAiSensors } from "@/lib/activity-l
 import { SUMMARY_INSTRUCTIONS } from "@/lib/ai-summary-input";
 import { AI_TASK_MOCK_ENABLED, type AiTaskOutcome } from "@/lib/ai-task-response";
 import { summarizeActivity } from "@/lib/ai-summary.functions";
+import { cn } from "@/lib/utils";
 
 const DOMAINS = ["binary_sensor", "sensor", "light", "switch", "lock", "cover", "climate", "person", "alarm_control_panel"];
 
-export function ActivitySummary({ states, load, connection, generate }: {
+export function ActivitySummary({ states, load, connection, generate, embedded = false }: {
   states: Record<string, HassEntity>;
   connection: ConnStatus;
   generate?: (entityId: string, instructions: string, task: string) => Promise<AiTaskOutcome>;
   load: (ids: string[], hours: number) => Promise<Record<string, { t: number; s: string }[]>>;
+  embedded?: boolean;
 }) {
   const summarize = useServerFn(summarizeActivity);
   const [ids, setIds] = useState<string[]>([]);
