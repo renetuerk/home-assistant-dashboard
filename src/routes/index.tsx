@@ -24,8 +24,6 @@ import { WeatherForecast } from "@/components/dashboard/WeatherForecast";
 import { ConsumptionChart } from "@/components/dashboard/ConsumptionChart";
 import { ConsumerRanking } from "@/components/dashboard/ConsumerRanking";
 import { ConsumptionAnomalies } from "@/components/dashboard/ConsumptionAnomalies";
-import { EnergyTips } from "@/components/dashboard/EnergyTips";
-import { ActivitySummary } from "@/components/dashboard/ActivitySummary";
 import { NightClock, SmokeAlarmOverlay } from "@/components/dashboard/Overlays";
 import { cn } from "@/lib/utils";
 import { loadLayout, moveWidget, saveLayout, shiftWidget, toggleFavorite, toggleHidden, WIDGETS, type DashboardLayout, type WidgetId } from "@/lib/dashboard-layout";
@@ -268,7 +266,6 @@ function Dashboard() {
       </>
     ),
     devices: <ActivityOverview groups={shown} call={actionCall} />,
-    summary: null,
     consumers: <ConsumerRanking ids={config ? config.consumerEntityIds ?? [] : ["sensor.waermepumpe_energie", "sensor.trockner_energie", "sensor.kuehlschrank_energie"]} states={states} price={price} load={fetchConsumerUsage} onSettings={() => setOpen(true)} />,
     "consumption-anomalies": <ConsumptionAnomalies ids={config ? config.consumerEntityIds ?? [] : ["sensor.waermepumpe_energie", "sensor.trockner_energie", "sensor.kuehlschrank_energie"]} states={states} load={fetchConsumerUsage} />,
     "climate-sensors": g.sensors.length > 0 && (
@@ -292,7 +289,7 @@ function Dashboard() {
             </Section>
           ),
     "house-status": <HouseStatus connection={status} security={g.security} smoke={g.smoke} climate={g.climate} water={Object.values(states).filter((e) => e.entity_id.startsWith("binary_sensor.") && /wasser|leak|leck|water/i.test(e.entity_id + " " + (e.attributes.friendly_name ?? "")))} />,
-    "energy-tips": <EnergyTips pv={g.pv} power={g.power} today={g.today} lightsOn={lightsOn} />,
+
     energy: (g.power || g.pv) && (
             <Section title="Energie">
               <EnergyCockpit pv={g.pv} power={g.power} today={g.today} />
@@ -472,19 +469,11 @@ function Dashboard() {
       {!editing && (
         <section aria-label="Zuhause aktuell" className="flex flex-col gap-3">
           <WeatherContext weather={g.weather} />
-          <HeatingContext
-            climate={g.climate}
-            security={g.security}
-            weather={g.weather}
-            persons={g.persons}
-            areas={areas}
-            selectedRoom={null}
-            call={actionCall}
-          />
           <SmartHomeCoach
             connection={status}
             pv={g.pv}
             power={g.power}
+            today={g.today}
             weather={g.weather}
             climate={g.climate}
             security={g.security}
@@ -499,6 +488,15 @@ function Dashboard() {
             states={states}
             load={fetchStateChanges}
             generate={generateAiText}
+          />
+          <HeatingContext
+            climate={g.climate}
+            security={g.security}
+            weather={g.weather}
+            persons={g.persons}
+            areas={areas}
+            selectedRoom={null}
+            call={actionCall}
           />
         </section>
       )}

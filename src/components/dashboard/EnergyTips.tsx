@@ -11,7 +11,7 @@ function powerValue(entity?: HassEntity) {
   return unit === "kW" ? value * 1000 : unit === "MW" ? value * 1_000_000 : value;
 }
 
-export function EnergyTips({ pv, power, today, lightsOn }: { pv?: HassEntity | undefined; power?: HassEntity | undefined; today?: HassEntity | undefined; lightsOn: number }) {
+export function EnergyTips({ pv, power, today, lightsOn, embedded = false }: { pv?: HassEntity | undefined; power?: HassEntity | undefined; today?: HassEntity | undefined; lightsOn: number; embedded?: boolean }) {
   const tip = useMemo<Tip | null>(() => {
     const pvW = powerValue(pv);
     const loadW = powerValue(power);
@@ -29,7 +29,7 @@ export function EnergyTips({ pv, power, today, lightsOn }: { pv?: HassEntity | u
   }, [pv, power, today, lightsOn]);
 
   const Icon = tip?.icon === "sun" ? Sun : tip?.icon === "zap" ? Zap : tip?.icon === "battery" ? BatteryCharging : Lightbulb;
-  return <section aria-label="Intelligente Energie-Tipps" className="tile min-w-0 p-4">
+  return <section aria-label="Energie Coach" className={embedded ? "min-w-0 p-0" : "tile min-w-0 p-4"}>
     <div className="mb-3 flex items-center gap-2"><Lightbulb className="size-4 shrink-0 text-primary" /><div><h2 className="text-sm">Energie-Coach</h2><p className="mt-0.5 text-xs text-muted-foreground">Ein konkreter Tipp statt vieler Hinweise</p></div></div>
     {tip ? <div className="rounded-xl bg-secondary/60 p-4"><div className="flex items-start gap-3"><Icon className="mt-0.5 size-5 shrink-0 text-primary" /><div className="min-w-0"><p className="font-medium">{tip.title}</p><p className="mt-1 text-sm leading-relaxed">{tip.text}</p><p className="mt-3 text-sm font-medium">Mein Vorschlag</p><p className="mt-1 text-sm text-muted-foreground">{tip.action}</p></div></div></div> : <p className="text-sm text-muted-foreground">Noch nicht genügend Energiedaten für einen sinnvollen Tipp.</p>}
   </section>;
