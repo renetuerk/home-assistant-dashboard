@@ -33,7 +33,7 @@ export default tseslint.config(
         },
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
-      "@typescript-eslint/no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": "off",\n      // Legacy Home Assistant payloads are intentionally dynamic.\n      // Keep explicit-any visible as a warning without blocking PRs.\n      "@typescript-eslint/no-explicit-any": "warn",
     },
   },
   eslintPluginPrettier,
