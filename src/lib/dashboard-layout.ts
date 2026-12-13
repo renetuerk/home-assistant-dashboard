@@ -10,7 +10,6 @@ export const WIDGETS = [
   { id: "energy", label: "Energie", column: "side" },
   { id: "weather", label: "Wetter", column: "side" },
   { id: "persons", label: "Anwesenheit", column: "side" },
-  { id: "energy-tips", label: "Energie-Tipps", column: "side" },
 ] as const;
 
 export type WidgetId = (typeof WIDGETS)[number]["id"];
