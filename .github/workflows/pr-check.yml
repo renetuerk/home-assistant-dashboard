@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -31,11 +33,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files="$(git diff --name-only --diff-filter=ACMR "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" -- '*.js' '*.jsx' '*.ts' '*.tsx')"
+          git fetch origin main --prune
+          files="$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- '*.js' '*.jsx' '*.ts' '*.tsx')"
           if [ -z "$files" ]; then
             echo "Keine geänderten JS/TS-Dateien."
             exit 0
           fi
+          echo "Prüfe geänderte Dateien:"
+          printf '%s\n' "$files"
           npx eslint $files
 
       - name: Test
