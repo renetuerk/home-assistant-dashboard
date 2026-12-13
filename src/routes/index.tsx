@@ -38,7 +38,7 @@ import { CameraMotionIndicator } from "@/components/dashboard/CameraMotionIndica
 import { ConnectionStatusIndicator } from "@/components/dashboard/ConnectionStatusIndicator";
 import { HouseStatus } from "@/components/dashboard/HouseStatus";
 import { EnergyCockpit } from "@/components/dashboard/EnergyCockpit";
-import { SmartCoach } from "@/components/dashboard/SmartCoach";
+import { SmartHomeCoach } from "@/components/dashboard/SmartHomeCoach";
 import { HeatingContext, WeatherContext } from "@/components/dashboard/HomeContext";
 
 export const Route = createFileRoute("/")({
@@ -268,7 +268,7 @@ function Dashboard() {
       </>
     ),
     devices: <ActivityOverview groups={shown} call={actionCall} />,
-    summary: <ActivitySummary states={states} load={fetchStateChanges} connection={status} generate={generateAiText} />,
+    summary: null,
     consumers: <ConsumerRanking ids={config ? config.consumerEntityIds ?? [] : ["sensor.waermepumpe_energie", "sensor.trockner_energie", "sensor.kuehlschrank_energie"]} states={states} price={price} load={fetchConsumerUsage} onSettings={() => setOpen(true)} />,
     "consumption-anomalies": <ConsumptionAnomalies ids={config ? config.consumerEntityIds ?? [] : ["sensor.waermepumpe_energie", "sensor.trockner_energie", "sensor.kuehlschrank_energie"]} states={states} load={fetchConsumerUsage} />,
     "climate-sensors": g.sensors.length > 0 && (
@@ -481,7 +481,7 @@ function Dashboard() {
             selectedRoom={null}
             call={actionCall}
           />
-          <SmartCoach
+          <SmartHomeCoach
             connection={status}
             pv={g.pv}
             power={g.power}
@@ -496,6 +496,9 @@ function Dashboard() {
             hour={hour}
             lights={g.lights}
             call={actionCall}
+            states={states}
+            load={fetchStateChanges}
+            generate={generateAiText}
           />
         </section>
       )}
