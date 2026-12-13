@@ -24,7 +24,6 @@ import { WeatherForecast } from "@/components/dashboard/WeatherForecast";
 import { ConsumptionChart } from "@/components/dashboard/ConsumptionChart";
 import { ConsumerRanking } from "@/components/dashboard/ConsumerRanking";
 import { ConsumptionAnomalies } from "@/components/dashboard/ConsumptionAnomalies";
-import { ActivitySummary } from "@/components/dashboard/ActivitySummary";
 import { NightClock, SmokeAlarmOverlay } from "@/components/dashboard/Overlays";
 import { cn } from "@/lib/utils";
 import { loadLayout, moveWidget, saveLayout, shiftWidget, toggleFavorite, toggleHidden, WIDGETS, type DashboardLayout, type WidgetId } from "@/lib/dashboard-layout";
@@ -267,7 +266,6 @@ function Dashboard() {
       </>
     ),
     devices: <ActivityOverview groups={shown} call={actionCall} />,
-    summary: null,
     consumers: <ConsumerRanking ids={config ? config.consumerEntityIds ?? [] : ["sensor.waermepumpe_energie", "sensor.trockner_energie", "sensor.kuehlschrank_energie"]} states={states} price={price} load={fetchConsumerUsage} onSettings={() => setOpen(true)} />,
     "consumption-anomalies": <ConsumptionAnomalies ids={config ? config.consumerEntityIds ?? [] : ["sensor.waermepumpe_energie", "sensor.trockner_energie", "sensor.kuehlschrank_energie"]} states={states} load={fetchConsumerUsage} />,
     "climate-sensors": g.sensors.length > 0 && (
