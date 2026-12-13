@@ -3,7 +3,6 @@ export type WidgetColumn = "main" | "side";
 export const WIDGETS = [
   { id: "favorites", label: "Favoriten", column: "main" },
   { id: "devices", label: "Geräte & Aktivität", column: "main" },
-  { id: "summary", label: "Aktivitäts-Zusammenfassung", column: "main" },
   { id: "consumers", label: "Verbraucher-Ranking", column: "main" },
   { id: "consumption-anomalies", label: "Verbrauchsanomalien", column: "main" },
   { id: "climate-sensors", label: "Temperatur & Luftfeuchte", column: "main" },
@@ -30,7 +29,7 @@ export function defaultLayout(): DashboardLayout {
   return {
     main: WIDGETS.filter((w) => w.column === "main").map((w) => w.id),
     side: WIDGETS.filter((w) => w.column === "side").map((w) => w.id),
-    hidden: ["summary", "consumers", "consumption-anomalies", "climate-sensors", "persons"],
+    hidden: ["consumers", "consumption-anomalies", "climate-sensors", "persons"],
     favorites: [],
   };
 }
