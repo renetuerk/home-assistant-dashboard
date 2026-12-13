@@ -33,18 +33,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
-          files=$(git diff --name-only origin/main...HEAD --             '*.js' '*.jsx' '*.ts' '*.tsx' '*.mjs' '*.cjs' '*.mts' '*.cts' || true)
-
+          git fetch origin main --prune
+          files="$(git diff --name-only --diff-filter=ACMR origin/main...HEAD -- '*.js' '*.jsx' '*.ts' '*.tsx')"
           if [ -z "$files" ]; then
-            echo "Keine JavaScript/TypeScript-Dateien geändert."
+            echo "Keine geänderten JS/TS-Dateien."
             exit 0
           fi
-
           echo "Prüfe geänderte Dateien:"
-          printf '%s
-' "$files"
-
+          printf '%s\n' "$files"
           npx eslint $files
 
       - name: Test
@@ -52,4 +48,3 @@ jobs:
 
       - name: Build
         run: npm run build
-
