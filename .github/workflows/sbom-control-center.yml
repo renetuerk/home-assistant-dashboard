@@ -34,8 +34,48 @@ jobs:
         with:
           node-version: 22
 
+      - name: Clean dependency state
+        run: |
+          set -euo pipefail
+          rm -rf node_modules package-lock.json
+          echo "Stale runner dependency state removed."
+
       - name: Install dependencies
         run: npm install
+
+      - name: Verify security overrides
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require("fs");
+          const lock = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
+          const packages = lock.packages || {};
+          const required = {
+            "brace-expansion": "5.0.12",
+            "cross-spawn": "7.1.2",
+            "js-yaml": "4.3.2",
+            "launch-editor": "2.14.2",
+            "minimatch": "11.0.8",
+            "mocker": "4.1.12",
+            "nanoid": "3.3.18",
+            "seroval": "1.6.11",
+            "shell-quote": "1.11.0",
+            "source-map-js": "1.2.2",
+            "ws": "8.23.0"
+          };
+          const found = {};
+          for (const [key, expected] of Object.entries(required)) {
+            const versions = Object.entries(packages)
+              .filter(([path]) => path === `node_modules/${key}` || path.endsWith(`/node_modules/${key}`))
+              .map(([, value]) => value.version);
+            found[key] = versions;
+            if (!versions.includes(expected)) {
+              console.error(`Security override not resolved for ${key}: expected ${expected}, found ${versions.join(", ") || "none"}`);
+              process.exit(1);
+            }
+          }
+          console.log(JSON.stringify(found, null, 2));
+          NODE
 
       - name: Generate CycloneDX SBOM
         run: |
@@ -64,11 +104,7 @@ jobs:
           }));
           NODE
 
-          response="$(curl --fail-with-body --silent --show-error \
-            -X POST "$SBOM_INGEST_URL" \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
-            -H "Content-Type: application/json" \
-            --data-binary @payload.json)"
+          response="$(curl --fail-with-body --silent --show-error             -X POST "$SBOM_INGEST_URL"             -H "Authorization: Bearer $GITHUB_TOKEN"             -H "Content-Type: application/json"             --data-binary @payload.json)"
 
           echo "$response" | node -e '
             let s="";
@@ -85,7 +121,7 @@ jobs:
 
       - name: Remove generated SBOM
         if: always()
-        run: rm -f sbom.json payload.json
+        run: rm -f sbom.json payload.json package-lock.json
 
   rescan:
     name: Vulnerability rescan
@@ -99,8 +135,4 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$SBOM_RESCAN_SECRET"
-          curl --fail-with-body --silent --show-error \
-            -X POST "$SBOM_RESCAN_URL" \
-            -H "x-cron-secret: $SBOM_RESCAN_SECRET" \
-            -H "Content-Type: application/json" \
-            --data '{"scan_type":"scheduled"}'
+          curl --fail-with-body --silent --show-error             -X POST "$SBOM_RESCAN_URL"             -H "x-cron-secret: $SBOM_RESCAN_SECRET"             -H "Content-Type: application/json"             --data '{"scan_type":"scheduled"}'
