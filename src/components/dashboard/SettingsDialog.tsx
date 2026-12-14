@@ -68,7 +68,16 @@ export function SettingsDialog({
   const [alwaysOnSearch, setAlwaysOnSearch] = useState("");
   const [advancedOpen, setAdvancedOpen] = useState(false);
   useEffect(() => {
-    if (open) setAdvancedOpen(!config);
+    if (!open) return;
+    setUrl(config?.url ?? "http://homeassistant.local:8123");
+    setToken(config?.token ?? "");
+    setPvEntity(config?.pvEntity ?? "");
+    setPowerEntity(config?.powerEntity ?? "");
+    setTodayEntity(config?.todayEntity ?? "");
+    setMonthEntity(config?.monthEntity ?? "");
+    setConsumerIds(config?.consumerEntityIds ?? []);
+    setCameraMotionEntity(config?.cameraMotionEntity ?? "");
+    setAdvancedOpen(!config);
   }, [open, config]);
   const meters = consumerMeters(states);
   const filteredMeters = meters.filter((e) => {
