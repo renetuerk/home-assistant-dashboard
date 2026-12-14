@@ -56,7 +56,6 @@ jobs:
             "js-yaml": "4.3.2",
             "launch-editor": "2.14.2",
             "minimatch": "11.0.8",
-            "mocker": "4.1.12",
             "nanoid": "3.3.18",
             "seroval": "1.6.11",
             "shell-quote": "1.11.0",
