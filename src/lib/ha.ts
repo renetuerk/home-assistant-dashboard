@@ -16,18 +16,55 @@ export type HaConfig = { url: string; token: string; pvEntity?: string; powerEnt
 export type ConnStatus = "demo" | "connecting" | "connected" | "error";
 
 const KEY = "ha-dashboard-config";
+const CONFIG_VERSION = 1;
+
+type StoredConfig = {
+  version: number;
+  config: HaConfig;
+};
+
+function isHaConfig(value: unknown): value is HaConfig {
+  if (!value || typeof value !== "object") return false;
+  const cfg = value as Partial<HaConfig>;
+  return typeof cfg.url === "string" && typeof cfg.token === "string";
+}
 
 export function loadConfig(): HaConfig | null {
+  if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as HaConfig) : null;
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+
+    // Read the current versioned format.
+    if (parsed && typeof parsed === "object" && "version" in parsed && "config" in parsed) {
+      const stored = parsed as Partial<StoredConfig>;
+      return stored.version === CONFIG_VERSION && isHaConfig(stored.config) ? stored.config : null;
+    }
+
+    // Migrate the original unversioned format without losing an existing connection.
+    if (isHaConfig(parsed)) {
+      saveConfig(parsed);
+      return parsed;
+    }
   } catch {
-    return null;
+    // Storage can be unavailable (for example in a restricted/private browser context).
   }
+  return null;
 }
+
 export function saveConfig(cfg: HaConfig | null) {
-  if (cfg) localStorage.setItem(KEY, JSON.stringify(cfg));
-  else localStorage.removeItem(KEY);
+  if (typeof window === "undefined") return;
+  try {
+    if (cfg && isHaConfig(cfg)) {
+      const stored: StoredConfig = { version: CONFIG_VERSION, config: cfg };
+      window.localStorage.setItem(KEY, JSON.stringify(stored));
+    } else {
+      window.localStorage.removeItem(KEY);
+    }
+  } catch {
+    // Never let a storage problem break the dashboard.
+  }
 }
 
 export function toWsUrl(url: string) {
