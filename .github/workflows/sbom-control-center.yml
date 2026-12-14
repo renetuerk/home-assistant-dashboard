@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  metadata: read
 
 concurrency:
   group: home-assistant-sbom
