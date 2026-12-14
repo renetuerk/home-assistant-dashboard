@@ -64,7 +64,7 @@ function useClock() {
 }
 
 function Dashboard() {
-  const [config, setConfig] = useState<HaConfig | null>(null);
+  const [config, setConfig] = useState<HaConfig | null>(() => loadConfig());
   const [open, setOpen] = useState(false);
   const [style, setStyle] = useState<DashboardStyle>("gold");
   const [price, setPrice] = useState(0.3);
@@ -87,7 +87,6 @@ function Dashboard() {
   useEffect(() => {
     document.documentElement.dataset["dashboardStyle"] = style;
   }, [style]);
-  useEffect(() => setConfig(loadConfig()), []);
   const [layout, setLayout] = useState<DashboardLayout>(() => loadLayout());
   const [editing, setEditing] = useState(false);
   const [kiosk, setKiosk] = useState(false);
