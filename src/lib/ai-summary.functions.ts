@@ -4,7 +4,7 @@ import { SUMMARY_INSTRUCTIONS, summaryInputSchema } from "./ai-summary-input";
 import { isActivitySummaryAllowed } from "./ai-summary-rate-limit.server";
 
 export const summarizeActivity = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => summaryInputSchema.parse(input))
+  .validator((input: unknown) => summaryInputSchema.parse(input))
   .handler(async ({ data }): Promise<{ text?: string; error?: string }> => {
     if (!data.log.length)
       return {
