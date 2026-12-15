@@ -41,12 +41,19 @@ jobs:
           echo "Stale runner dependency state removed."
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          set -euo pipefail
+          npm install
 
       - name: Generate CycloneDX SBOM
         run: |
           set -euo pipefail
+          # The repository also contains bun.lock for the Docker build.
+          # This SBOM job intentionally uses npm as its resolver, so cdxgen
+          # must not pick up the stale Bun lockfile instead of package-lock.json.
+          rm -f bun.lock
           npx --yes @cyclonedx/cdxgen@12.9.3 -t js --spec-version 1.6 -o sbom.json .
+
           test -s sbom.json
           node -e 'const b=require("./sbom.json"); if(b.bomFormat!=="CycloneDX" || !Array.isArray(b.components)) process.exit(1); console.log("SBOM components:", b.components.length)'
 
