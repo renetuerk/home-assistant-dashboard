@@ -34,6 +34,11 @@ jobs:
         with:
           node-version: 22
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
       - name: Clean dependency state
         run: |
           set -euo pipefail
@@ -41,12 +46,19 @@ jobs:
           echo "Stale runner dependency state removed."
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          set -euo pipefail
+          # Use the same package manager as the production Docker build.
+          # --force refreshes the lockfile resolution so the SBOM cannot
+          # silently inventory stale versions from an old bun.lock.
+          bun install --force
 
       - name: Generate CycloneDX SBOM
         run: |
           set -euo pipefail
-          npx --yes @cyclonedx/cdxgen@12.9.3 -t js --spec-version 1.6 -o sbom.json .
+          # cdxgen must read the Bun dependency graph, not an unrelated npm graph.
+          bunx --bun @cyclonedx/cdxgen@12.9.3 -t bun --spec-version 1.6 -o sbom.json .
+
           test -s sbom.json
           node -e 'const b=require("./sbom.json"); if(b.bomFormat!=="CycloneDX" || !Array.isArray(b.components)) process.exit(1); console.log("SBOM components:", b.components.length)'
 
