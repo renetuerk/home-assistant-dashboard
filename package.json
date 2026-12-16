@@ -95,5 +95,6 @@
     "vitest": "^5.1.2",
     "launch-editor": "^2.14.2",
     "js-yaml": "^4.3.2"
-  }
+  },
+  "version": "1.0.0"
 }
