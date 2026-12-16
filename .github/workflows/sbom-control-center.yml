@@ -17,7 +17,6 @@ concurrency:
 
 env:
   SBOM_INGEST_URL: https://jnmqipyqaofwkabnyrji.supabase.co/functions/v1/sbom-ingest
-  SBOM_RESCAN_URL: https://jnmqipyqaofwkabnyrji.supabase.co/functions/v1/sbom-rescan
 
 jobs:
   sbom:
@@ -95,17 +94,3 @@ jobs:
       - name: Remove generated SBOM
         if: always()
         run: rm -f sbom.json payload.json package-lock.json
-
-  rescan:
-    name: Vulnerability rescan
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    needs: sbom
-    runs-on: self-hosted
-    steps:
-      - name: Run SBOM rescan
-        env:
-          SBOM_RESCAN_SECRET: ${{ secrets.SBOM_RESCAN_SECRET }}
-        run: |
-          set -euo pipefail
-          test -n "$SBOM_RESCAN_SECRET"
-          curl --fail-with-body --silent --show-error             -X POST "$SBOM_RESCAN_URL"             -H "x-cron-secret: $SBOM_RESCAN_SECRET"             -H "Content-Type: application/json"             --data '{"scan_type":"scheduled"}'
