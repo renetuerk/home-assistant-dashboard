@@ -10,6 +10,7 @@ import { cameraMotionCandidates } from "@/lib/ha-camera-motion";
 import { dashboardDevices, type EntityRegistryEntry } from "@/lib/ha-devices";
 import { dashboardStyles, type DashboardStyle } from "@/lib/dashboard-appearance";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PRODUCT_VERSION } from "@/lib/version";
 
 const fieldClass = "h-12 rounded-xl px-4 text-base md:text-base";
 
@@ -263,6 +264,9 @@ export function SettingsDialog({
           >
             Speichern & verbinden
           </Button>
+          <div className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">
+            Produktversion <span className="font-medium text-foreground">{PRODUCT_VERSION}</span>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
