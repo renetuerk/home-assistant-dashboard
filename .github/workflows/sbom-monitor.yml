@@ -35,6 +35,13 @@ jobs:
       - name: Install dependencies
         run: npm install --ignore-scripts --include=optional
 
+      - name: Verify resolved parse5 version
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./node_modules/parse5/package.json').version")"
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); if (a < 8 || (a === 8 && (b < 1 || (b === 1 && c < 1)))) process.exit(1)' "$version"
+          echo "parse5 resolved to $version (fixed)"
+
       - name: Generate CycloneDX SBOM
         run: |
           set -euo pipefail
